@@ -1,0 +1,9 @@
+<% const bookImg = img('about.book_image'); const bookUrl = c('about.book_url'); %>
+<div class="book" data-reveal>
+  <div class="book__cover"><% if (bookImg) { %><img src="<%= bookImg %>" alt="Cover of <%= c('about.book_title') %>" loading="lazy" width="176" height="264"><% } else { %><span><%= c('about.book_title') %></span><% } %></div>
+  <div>
+    <small>Author of</small>
+    <strong><% if (bookUrl) { %><a href="<%= bookUrl %>" target="_blank" rel="noopener"><%= c('about.book_title') %></a><% } else { %><%= c('about.book_title') %><% } %></strong>
+    <% if (c('about.book_body')) { %><div class="muted" style="margin-top:6px"><%- p('about.book_body') %></div><% } else if (site.showPlaceholders) { %><p class="muted" style="margin-top:6px;font-size:.85rem"><em style="font-size:1em">Placeholder:</em> add a one-line book description in Admin → About Sofia.</p><% } %>
+  </div>
+</div>

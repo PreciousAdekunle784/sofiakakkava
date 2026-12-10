@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en" class="no-js">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title><%= (locals.meta && meta.title) || site.brandName %></title>
+  <% if (locals.meta && meta.description) { %><meta name="description" content="<%= meta.description %>"><% } %>
+  <% if (locals.meta && meta.noindex) { %><meta name="robots" content="noindex, nofollow"><% } else { %><link rel="canonical" href="<%= baseUrl %><%= path %>"><% } %>
+  <meta name="theme-color" content="#171411">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="<%= site.brandName %>">
+  <meta property="og:title" content="<%= (locals.meta && meta.title) || site.brandName %>">
+  <% if (locals.meta && meta.description) { %><meta property="og:description" content="<%= meta.description %>"><% } %>
+  <meta property="og:url" content="<%= baseUrl %><%= path %>">
+  <% if (locals.meta && meta.image) { %><meta property="og:image" content="<%= baseUrl %><%= meta.image %>"><meta name="twitter:card" content="summary_large_image"><% } %>
+  <link rel="preload" href="/fonts/jost-latin-500-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/cormorant-garamond-latin-500-italic.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/css/site.css?v=<%= v %>">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <script nonce="<%= nonce %>">document.documentElement.className = document.documentElement.className.replace('no-js', 'js');</script>
+</head>
+<body class="<%= locals.bodyClass || '' %>">
+<a class="skip-link" href="#main">Skip to content</a>

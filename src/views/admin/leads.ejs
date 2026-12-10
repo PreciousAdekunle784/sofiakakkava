@@ -1,0 +1,39 @@
+<%- include('_top') %>
+<div class="topbar">
+  <div><h1>Leads</h1><div class="sub"><%= total %> lead<%= total === 1 ? '' : 's' %> match these filters.</div></div>
+  <% if (can('export')) { %><a class="btn btn--ghost" href="/admin/leads/export.csv?<%= new URLSearchParams(Object.assign({}, query, { page: '' })).toString() %>">Export CSV</a><% } %>
+</div>
+<form class="filters" method="get">
+  <div class="f"><label for="q">Search</label><input type="search" id="q" name="q" value="<%= query.q || '' %>" placeholder="Name, email, website"></div>
+  <div class="f"><label for="status">Status</label><select id="status" name="status"><option value="">All</option><% ['active','unsubscribed','bounced','complained'].forEach(function (s) { %><option <%= query.status === s ? 'selected' : '' %>><%= s %></option><% }) %></select></div>
+  <div class="f"><label for="consent">Email consent</label><select id="consent" name="consent"><option value="">All</option><option value="yes" <%= query.consent === 'yes' ? 'selected' : '' %>>Opted in</option><option value="no" <%= query.consent === 'no' ? 'selected' : '' %>>Not opted in</option></select></div>
+  <div class="f"><label for="download">Downloaded</label><select id="download" name="download"><option value="">All</option><option value="yes" <%= query.download === 'yes' ? 'selected' : '' %>>Yes</option><option value="no" <%= query.download === 'no' ? 'selected' : '' %>>No</option></select></div>
+  <div class="f"><label for="source">Source</label><select id="source" name="source"><option value="">All</option><% sources.forEach(function (s) { %><option <%= query.source === s ? 'selected' : '' %>><%= s %></option><% }) %></select></div>
+  <div class="f"><label for="applied">Applied</label><select id="applied" name="applied"><option value="">All</option><option value="yes" <%= query.applied === 'yes' ? 'selected' : '' %>>Applied</option></select></div>
+  <div class="f"><label for="from">From</label><input type="date" id="from" name="from" value="<%= query.from || '' %>"></div>
+  <div class="f"><label for="to">To</label><input type="date" id="to" name="to" value="<%= query.to || '' %>"></div>
+  <button class="btn">Filter</button> <a class="btn btn--ghost" href="/admin/leads">Reset</a>
+</form>
+<section class="panel panel--flush">
+<% if (!rows.length) { %><div class="empty"><strong>No leads found</strong>Leads appear here as soon as someone requests the framework.</div><% } else { %>
+<div class="table-wrap"><table>
+  <thead><tr><th>Lead</th><th>Source</th><th>Consent</th><th>Downloaded</th><th>Emails (sent / opened / clicked)</th><th>Sequence</th><th>Applied</th><th>Captured</th></tr></thead>
+  <tbody>
+  <% rows.forEach(function (l) { %>
+    <tr>
+      <td><a class="row-link" href="/admin/leads/<%= l.id %>"><%= l.first_name %></a><div class="small muted"><%= l.email %></div><% if (l.is_sample) { %><span class="badge badge--sample badge--plain">sample</span><% } %> <% if (l.status !== 'active') { %><%- include('_badge', { value: l.status }) %><% } %></td>
+      <td class="small"><%= l.source %><% if (l.utm_campaign) { %><div class="muted"><%= l.utm_campaign %></div><% } %></td>
+      <td><%= l.marketing_consent ? '✓ series' : 'framework only' %></td>
+      <td><%= l.download_count ? '✓ ' + l.download_count + '×' : '—' %></td>
+      <td class="small"><%= l.emails_sent %> / <%= l.emails_opened %> / <%= l.emails_clicked %></td>
+      <td><%- include('_badge', { value: l.sequence_status }) %></td>
+      <td><% if (l.application_id) { %><a href="/admin/applications/<%= l.application_id %>">View</a><% } else { %>—<% } %></td>
+      <td class="small nowrap"><%= fmt.date(l.created_at, true) %></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table></div>
+<div style="padding:0 16px 14px"><%- include('_pager') %></div>
+<% } %>
+</section>
+<%- include('_bottom') %>

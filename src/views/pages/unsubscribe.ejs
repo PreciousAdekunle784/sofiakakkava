@@ -1,0 +1,22 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<main id="main">
+  <section class="page-hero"><div class="container" style="max-width:860px">
+    <p class="eyebrow">Email preferences</p>
+    <% if (!lead) { %>
+      <h1 class="display" style="font-size:clamp(2rem,4vw,3.4rem)">This link is not valid.</h1>
+      <p class="lead" style="margin-top:24px;color:var(--on-dark-muted)">If you want to stop receiving emails, use the unsubscribe link at the bottom of any email, or reply to it and ask to be removed.</p>
+    <% } else if (done || lead.status === 'unsubscribed') { %>
+      <h1 class="display" style="font-size:clamp(2rem,4vw,3.4rem)">You’re unsubscribed.</h1>
+      <p class="lead" style="margin-top:24px;color:var(--on-dark-muted)">You won’t receive any more emails from this series. If this was a mistake, request the framework again and opt in to the series.</p>
+    <% } else { %>
+      <h1 class="display" style="font-size:clamp(2rem,4vw,3.4rem)">Unsubscribe from the email series?</h1>
+      <p class="lead" style="margin-top:24px;color:var(--on-dark-muted)">You’ll stop receiving emails about business architecture at <%= lead.email %>.</p>
+      <form method="post" action="/unsubscribe/<%= token %>" style="margin-top:36px">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="btn btn--gold" type="submit"><span class="btn__label">Unsubscribe</span><span class="arrow" aria-hidden="true"></span></button>
+      </form>
+    <% } %>
+  </div></section>
+</main>
+<%- include('../partials/footer') %>

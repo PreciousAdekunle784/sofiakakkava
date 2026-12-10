@@ -1,0 +1,50 @@
+<%- include('../partials/head', { bodyClass: 'page-confirmed' }) %>
+<%- include('../partials/header') %>
+<% const booked = !!booking || justBooked; const first = app ? app.full_name.split(/\s+/)[0] : ''; %>
+<main id="main">
+  <section class="page-hero" aria-labelledby="conf-title">
+    <div class="container grid-2 grid-2--wide-left">
+      <div>
+        <div class="status-mark" aria-hidden="true" data-reveal><span>✓</span></div>
+        <p class="eyebrow" data-reveal><%= booked ? c('confirm.booked.eyebrow') : c('confirm.pending.eyebrow') %></p>
+        <h1 class="display" id="conf-title" style="max-width:16ch" data-reveal><%= booked ? c('confirm.booked.headline') : c('confirm.pending.headline') %></h1>
+        <div class="lead" style="margin-top:28px;color:var(--on-dark-muted)" data-reveal>
+          <% if (booked) { %>
+            <%- p('confirm.booked.body') %>
+          <% } else if (bookingUrl) { %>
+            <p>Thank you<%= first ? ', ' + first : '' %>. Based on your application, the next step is a private strategy session.</p>
+          <% } else if (externalUrl) { %>
+            <p>Thank you<%= first ? ', ' + first : '' %>. Use the button below to choose a time for your private strategy session.</p>
+          <% } else { %>
+            <%- paragraphs(fallback) %>
+          <% } %>
+        </div>
+        <% if (!booked && bookingUrl) { %>
+          <a class="btn btn--gold" style="margin-top:36px" href="<%= bookingUrl %>" data-track-event="booking_click" data-track-label="confirmation"><span class="btn__label">Choose a time</span><span class="arrow" aria-hidden="true"></span></a>
+        <% } else if (!booked && externalUrl) { %>
+          <a class="btn btn--gold" style="margin-top:36px" href="<%= externalUrl %>" target="_blank" rel="noopener" data-track-event="booking_click" data-track-label="external"><span class="btn__label">Open the scheduler</span><span class="arrow" aria-hidden="true"></span></a>
+        <% } %>
+      </div>
+      <% if (booking && booking.start_time) { %>
+      <dl class="session-card" data-reveal>
+        <dt>Your session</dt><dd><%= fmtDate(booking.start_time, true) %></dd>
+        <% if (booking.reschedule_url) { %><dt>Need to change it?</dt><dd style="font-size:1.1rem"><a href="<%= booking.reschedule_url %>" rel="noopener" target="_blank">Reschedule</a> · <a href="<%= booking.cancel_url %>" rel="noopener" target="_blank">Cancel</a></dd><% } %>
+      </dl>
+      <% } %>
+    </div>
+  </section>
+  <section class="section section--ivory section--tight">
+    <div class="container grid-2">
+      <div>
+        <p class="eyebrow"><%= c('confirm.prep.title') %></p>
+        <ul class="marks"><% list('confirm.prep.items').forEach(function (x) { %><li><%= x.text %></li><% }) %></ul>
+      </div>
+      <div>
+        <p class="eyebrow">In the meantime</p>
+        <p class="statement"><%- f('about.philosophy') %></p>
+        <% if (site.instagram) { %><a class="text-link" style="display:inline-block;margin-top:28px" href="https://instagram.com/<%= site.instagram.replace('@','') %>" target="_blank" rel="noopener">Follow <%= site.instagram %></a><% } %>
+      </div>
+    </div>
+  </section>
+</main>
+<%- include('../partials/footer') %>

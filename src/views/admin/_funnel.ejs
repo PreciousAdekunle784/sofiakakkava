@@ -1,0 +1,15 @@
+<% const top = Math.max(1, ...funnel.map((s) => s.count)); %>
+<div class="table-wrap"><table class="funnel">
+  <thead><tr><th>Stage</th><th class="num">Count</th><th class="barcell"><span class="sr-only">Relative volume</span></th><th class="num">From previous</th><th class="num">From start</th></tr></thead>
+  <tbody>
+  <% funnel.forEach(function (s) { %>
+    <tr>
+      <td><%= s.label %></td>
+      <td class="num"><strong><%= s.count %></strong></td>
+      <td class="barcell"><div class="hbar" data-tip="<%= s.label %>: <%= s.count %>"><span style="width:<%= (s.count / top) * 100 %>%"></span></div></td>
+      <td class="num rate"><%= s.fromPrev === null ? '—' : (s.fromPrev * 100).toFixed(1) + '%' %></td>
+      <td class="num rate"><%= s.fromTop === null ? '—' : (s.fromTop * 100).toFixed(1) + '%' %></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table></div>

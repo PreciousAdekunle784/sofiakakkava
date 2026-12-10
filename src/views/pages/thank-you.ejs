@@ -1,0 +1,54 @@
+<%- include('../partials/head', { bodyClass: 'page-thankyou' }) %>
+<%- include('../partials/header') %>
+<main id="main">
+  <section class="page-hero" aria-labelledby="ty-title">
+    <div class="container">
+      <div class="status-mark" aria-hidden="true" data-reveal><span>✓</span></div>
+      <p class="eyebrow" data-reveal><%= c('thankyou.eyebrow') %></p>
+      <h1 class="display" id="ty-title" style="max-width:16ch" data-reveal><%= c('thankyou.headline') %></h1>
+      <div class="lead" style="margin-top:32px;color:var(--on-dark-muted)" data-reveal>
+        <% if (lead) { %>
+          <%- p('thankyou.body', { first_name: esc(lead.first_name), email: esc(lead.email) }) %>
+        <% } else { %>
+          <p>The €30K Client Ecosystem is on its way to your inbox. It should arrive within the next few minutes.</p>
+        <% } %>
+      </div>
+      <% if (lead && downloadUrl) { %>
+      <div class="delivery" style="margin-top:56px" data-reveal>
+        <div>
+          <p class="h3" style="margin-bottom:8px">Prefer not to wait?</p>
+          <p><%= c('thankyou.inbox_tip') %></p>
+        </div>
+        <a class="btn" href="<%= downloadUrl %>" data-track-event="lead_magnet_click" data-track-label="thankyou-backup"><span class="btn__label"><%= c('thankyou.download_label') %></span><span class="arrow" aria-hidden="true"></span></a>
+      </div>
+      <% } else { %>
+      <p class="cta-note" style="margin-top:32px"><%= c('thankyou.inbox_tip') %></p>
+      <% } %>
+    </div>
+  </section>
+
+  <section class="section section--ivory" aria-labelledby="steps-title">
+    <div class="container">
+      <div class="section-head"><p class="eyebrow" data-reveal>What to do now</p><h2 class="h2 h2--wide" id="steps-title" data-reveal><%- inline('Make the framework *work*.') %></h2></div>
+      <ol class="steps">
+        <% list('thankyou.steps').forEach(function (s, i) { %>
+          <li class="step" data-reveal style="--d:<%= i * 0.08 %>s"><span class="step__num">0<%= i + 1 %></span><h3 class="h3"><%= s.title %></h3><p><%= s.body %></p></li>
+        <% }) %>
+      </ol>
+    </div>
+  </section>
+
+  <section class="section section--espresso" aria-labelledby="next-title">
+    <div class="container grid-2 grid-2--wide-left" style="align-items:end">
+      <div>
+        <p class="eyebrow" data-reveal><%= c('thankyou.next.eyebrow') %></p>
+        <h2 class="h2 h2--wide" id="next-title" data-reveal><%- f('thankyou.next.headline') %></h2>
+      </div>
+      <div data-reveal>
+        <div class="lead muted"><%- p('thankyou.next.body') %></div>
+        <a class="btn btn--gold" href="/apply?utm_source=funnel&amp;utm_medium=thankyou" style="margin-top:36px" data-track-cta="thankyou-next"><span class="btn__label"><%= c('thankyou.next.cta') %></span><span class="arrow" aria-hidden="true"></span></a>
+      </div>
+    </div>
+  </section>
+</main>
+<%- include('../partials/footer') %>

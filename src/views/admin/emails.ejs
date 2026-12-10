@@ -1,0 +1,61 @@
+<%- include('_top') %>
+<div class="topbar">
+  <div><h1>Email automation</h1><div class="sub">The framework delivery email, the 7-email nurture series and transactional notifications.</div></div>
+  <a class="btn btn--ghost" href="/admin/emails/queue">Queue &amp; delivery log</a>
+</div>
+<section class="panel">
+  <div class="seq-head">
+    <div>
+      <h2 style="margin:0">Nurture sequence <%- include('_badge', { value: sequence && sequence.is_active ? 'active' : 'paused' }) %></h2>
+      <p class="small muted" style="margin:6px 0 0">Only leads who opted in to the email series receive emails 2–7. Applying for a session stops the series automatically<%= locals.stopOnApply === false ? ' (currently off)' : '' %>. Each email is spaced by at least the minimum gap set in Settings.</p>
+    </div>
+    <% if (can('edit_emails')) { %><form method="post" action="/admin/emails/sequence"><%- include('_csrf') %><input type="hidden" name="is_active" value="<%= sequence && sequence.is_active ? '0' : '1' %>"><button class="btn <%= sequence && sequence.is_active ? 'btn--ghost' : '' %>"><%= sequence && sequence.is_active ? 'Pause sequence' : 'Activate sequence' %></button></form><% } %>
+  </div>
+  <div class="mini-stats">
+    <div><strong><%= leadStatus.active || 0 %></strong><span>in sequence</span></div>
+    <div><strong><%= leadStatus.completed || 0 %></strong><span>completed</span></div>
+    <div><strong><%= (leadStatus.paused || 0) + (leadStatus.stopped || 0) %></strong><span>paused / stopped</span></div>
+    <div><strong><%= queue.scheduled || 0 %></strong><span>scheduled sends</span></div>
+    <div><strong><%= queue.failed || 0 %></strong><span>failed sends</span></div>
+    <div><strong><%= unsubscribes %></strong><span>unsubscribes</span></div>
+    <div><strong><%= bounces %></strong><span>bounces / complaints</span></div>
+  </div>
+</section>
+<section class="panel panel--flush"><h2>Sequence emails</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>#</th><th>Email</th><th>Timing</th><th>Status</th><th>Sent</th><th>Open rate</th><th>Click rate</th><th>Failed</th></tr></thead>
+  <tbody>
+  <% nurture.forEach(function (t, i) { %>
+    <tr>
+      <td class="num-cell"><%= String(i + 1).padStart(2, '0') %></td>
+      <td><a class="row-link" href="/admin/emails/<%= t.id %>"><%= t.name %></a><div class="small muted"><%= t.subject %></div></td>
+      <td class="small nowrap"><%= t.delay_hours === 0 ? 'Immediately' : (t.delay_hours % 24 === 0 ? 'Day ' + (t.delay_hours / 24) : t.delay_hours + ' h') %><div class="muted"><%= t.requires_marketing_consent ? 'opt-in only' : 'delivery — always sent' %></div></td>
+      <td><%- include('_badge', { value: t.is_active ? 'active' : 'paused', label: t.is_active ? 'active' : 'inactive' }) %></td>
+      <td><%= t.sent || 0 %></td>
+      <td><%= t.sent ? fmt.pct(t.opened / t.sent) : '—' %></td>
+      <td><%= t.sent ? fmt.pct(t.clicked / t.sent) : '—' %></td>
+      <td><%= t.failed || 0 %></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table></div>
+<p class="small muted" style="padding:0 24px 16px">Open rates are indicative: Apple Mail Privacy Protection and image blocking inflate or suppress opens. Clicks are the more reliable engagement signal.</p>
+</section>
+<section class="panel panel--flush"><h2>Transactional &amp; internal emails</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Email</th><th>When it sends</th><th>Status</th><th>Sent</th><th>Failed</th></tr></thead>
+  <tbody>
+  <% const when = { application_received_qualified: 'Application meets your criteria (or you qualify it and choose to invite)', application_received_review: 'Application received and pending review', booking_confirmed: 'Strategy session booked', booking_reminder: 'Before the session (hours set in Integrations → Booking)', internal_new_application: 'To you — every new application', internal_new_booking: 'To you — every new booking' }; %>
+  <% transactional.forEach(function (t) { %>
+    <tr>
+      <td><a class="row-link" href="/admin/emails/<%= t.id %>"><%= t.name %></a><div class="small muted"><%= t.subject %></div></td>
+      <td class="small"><%= when[t.key] || '' %></td>
+      <td><%- include('_badge', { value: t.is_active ? 'active' : 'paused', label: t.is_active ? 'active' : 'inactive' }) %></td>
+      <td><%= t.sent || 0 %></td>
+      <td><%= t.failed || 0 %></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table></div>
+</section>
+<%- include('_bottom') %>

@@ -1,0 +1,26 @@
+<% const is = (p) => (p === '/' ? current === '/' : current.startsWith(p)) ? 'is-active' : ''; %>
+<aside class="side" id="side">
+  <div class="side__brand"><strong>Sofia Kakkava</strong><span>Funnel admin</span></div>
+  <nav class="nav" aria-label="Admin">
+    <a href="/admin" class="<%= is('/') %>">Overview</a>
+    <a href="/admin/analytics" class="<%= is('/analytics') %>">Funnel analytics</a>
+    <span class="nav__label">Pipeline</span>
+    <a href="/admin/leads" class="<%= is('/leads') %>">Leads</a>
+    <a href="/admin/applications" class="<%= is('/applications') %>">Applications</a>
+    <a href="/admin/bookings" class="<%= is('/bookings') %>">Bookings</a>
+    <span class="nav__label">Marketing</span>
+    <a href="/admin/emails" class="<%= is('/emails') %>">Email automation</a>
+    <a href="/admin/funnel" class="<%= is('/funnel') %>">Funnel content</a>
+    <% if (can('integrations') || can('settings') || can('users')) { %><span class="nav__label">System</span><% } %>
+    <% if (can('integrations')) { %><a href="/admin/integrations" class="<%= is('/integrations') %>">Integrations</a><% } %>
+    <% if (can('settings')) { %><a href="/admin/settings" class="<%= is('/settings') %>">Settings</a><% } %>
+    <% if (can('users')) { %><a href="/admin/users" class="<%= is('/users') %>">Users &amp; permissions</a><% } %>
+    <% if (can('settings')) { %><a href="/admin/audit" class="<%= is('/audit') %>">Audit log</a><% } %>
+  </nav>
+  <div class="side__foot">
+    <a href="/admin/account" style="color:#e9e1d5;text-decoration:none"><%= admin.name || admin.email %></a>
+    <div class="muted small" style="color:rgba(233,225,213,.55)"><%= roleLabels[admin.role] %></div>
+    <form method="post" action="/admin/logout"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit">Sign out</button></form>
+    <a href="/" target="_blank" rel="noopener" style="color:rgba(233,225,213,.55);font-size:.78rem;display:inline-block;margin-top:10px">View live site ↗</a>
+  </div>
+</aside>

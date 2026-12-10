@@ -1,0 +1,15 @@
+<% if (site.tracking.consentBanner && (site.tracking.ga4Id || site.tracking.gtmId || site.tracking.metaPixelId)) { %>
+<div class="consent" id="consent" role="dialog" aria-modal="false" aria-labelledby="consent-title" hidden>
+  <h2 id="consent-title">Your privacy</h2>
+  <p>This site uses essential storage to work. With your permission, it also uses analytics and marketing cookies to understand which content is useful and to measure advertising. You can change your choice at any time. <a href="/privacy">Privacy Policy</a></p>
+  <div class="consent__prefs" id="consent-prefs" hidden>
+    <label><input type="checkbox" id="consent-analytics"><span><strong>Analytics</strong>Google Analytics — how visitors use the site.</span></label>
+    <label><input type="checkbox" id="consent-marketing"><span><strong>Marketing</strong>Meta Pixel &amp; Conversions API — measuring advertising.</span></label>
+  </div>
+  <div class="consent__actions">
+    <button type="button" class="btn btn--light" data-consent="reject">Reject all</button>
+    <button type="button" class="btn btn--light" data-consent="prefs" id="consent-prefs-btn">Preferences</button>
+    <button type="button" class="btn btn--gold" data-consent="accept">Accept all</button>
+  </div>
+</div>
+<% } %>

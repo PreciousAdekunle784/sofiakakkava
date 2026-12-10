@@ -1,0 +1,18 @@
+<%- include('_top') %>
+<div class="topbar">
+  <div><div class="crumbs"><a href="/admin/funnel">Funnel content</a></div><h1>Case studies</h1><div class="sub">The featured, published case study appears in the “Real results” sections. Results are always shown with their context disclaimer.</div></div>
+  <% if (can('edit_content')) { %><a class="btn" href="/admin/funnel/case-studies/new">Add case study</a><% } %>
+</div>
+<section class="panel panel--flush">
+<% if (!rows.length) { %><div class="empty"><strong>No case studies</strong>Add a client story once you have their approval.</div><% } else { %>
+<div class="table-wrap"><table><thead><tr><th>Client</th><th>Headline</th><th>Verified</th><th>Status</th><th></th></tr></thead><tbody>
+<% rows.forEach(function (c) { %><tr>
+  <td><a class="row-link" href="/admin/funnel/case-studies/<%= c.id %>"><%= c.client_name %></a><% if (c.is_featured) { %> <span class="badge badge--info">featured</span><% } %></td>
+  <td class="small"><%= fmt.truncate(c.headline, 100) %></td>
+  <td><%= c.is_verified ? '✓' : '—' %></td>
+  <td><%- include('_badge', { value: c.is_published ? 'active' : 'paused', label: c.is_published ? 'published' : 'draft' }) %></td>
+  <td><% if (can('edit_content')) { %><form class="inline-form" method="post" action="/admin/funnel/case-studies/<%= c.id %>/delete" data-confirm="Delete this case study?"><%- include('_csrf') %><button class="link-btn">Delete</button></form><% } %></td>
+</tr><% }) %>
+</tbody></table></div><% } %>
+</section>
+<%- include('_bottom') %>

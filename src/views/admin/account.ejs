@@ -1,0 +1,19 @@
+<%- include('_top') %>
+<div class="topbar"><div><h1>My account</h1><div class="sub"><%= user.email %> · <%= roleLabels[user.role] %></div></div></div>
+<div class="cols cols--2">
+  <section class="panel"><h2>Profile</h2>
+    <form method="post" action="/admin/account/profile"><%- include('_csrf') %>
+      <div class="form-row"><label for="name">Name</label><input id="name" name="name" value="<%= user.name %>" required maxlength="80"></div>
+      <button class="btn">Save profile</button></form></section>
+  <section class="panel"><h2>Change password</h2>
+    <form method="post" action="/admin/account/password"><%- include('_csrf') %>
+      <div class="form-row"><label for="cp">Current password</label><input id="cp" type="password" name="current_password" autocomplete="current-password" required></div>
+      <div class="form-row"><label for="np">New password</label><input id="np" type="password" name="new_password" autocomplete="new-password" minlength="12" required><span class="help">At least 12 characters with letters and numbers or symbols.</span></div>
+      <div class="form-row"><label for="cfp">Confirm new password</label><input id="cfp" type="password" name="confirm_password" autocomplete="new-password" minlength="12" required></div>
+      <button class="btn">Change password</button></form></section>
+</div>
+<section class="panel panel--flush" style="margin-top:22px"><h2>Active sessions <span class="aside"><form class="inline-form" method="post" action="/admin/account/sessions/revoke"><%- include('_csrf') %><button class="btn btn--sm btn--ghost">Sign out other sessions</button></form></span></h2>
+  <div class="table-wrap"><table><thead><tr><th>Started</th><th>Last active</th><th>Expires</th><th>Device</th></tr></thead><tbody>
+  <% sessions.forEach(function (s) { %><tr><td class="small"><%= fmt.date(s.created_at, true) %></td><td class="small"><%= fmt.date(s.last_seen_at, true) %></td><td class="small"><%= fmt.date(s.expires_at, true) %></td><td class="small muted"><%= fmt.truncate(s.user_agent, 90) %></td></tr><% }) %>
+  </tbody></table></div></section>
+<%- include('_bottom') %>

@@ -1,0 +1,59 @@
+<%- include('_top') %>
+<% const canEdit = can('edit_content');
+   const fk = function (k) { return k.replace(/\./g, '__'); };
+   const imgPicker = function (name, val) {
+     let h = '<div class="img-picker"><label class="img-opt"><input type="radio" name="' + name + '" value="" ' + (!val ? 'checked' : '') + '><span class="img-opt__none">Placeholder</span></label>';
+     images.forEach(function (m) { h += '<label class="img-opt"><input type="radio" name="' + name + '" value="' + m.id + '" ' + (String(m.id) === String(val) ? 'checked' : '') + '><img src="' + imageUrl(m) + '" alt="' + esc(m.alt_text || m.original_name) + '" loading="lazy"></label>'; });
+     return h + '</div>';
+   }; %>
+<div class="topbar">
+  <div><div class="crumbs"><a href="/admin/funnel">Funnel content</a></div><h1><%= group.title %></h1><% if (group.path) { %><div class="sub">Live at <a href="<%= group.path %>" target="_blank" rel="noopener"><%= group.path %> ↗</a></div><% } %></div>
+</div>
+<nav class="toc" aria-label="Sections"><% group.sections.forEach(function (s, i) { %><a href="#s<%= i %>"><%= s.title %></a><% }) %></nav>
+<form method="post" action="/admin/funnel/content/<%= group.group %>" id="content-form" class="content-form"><%- include('_csrf') %>
+<fieldset <%= canEdit ? '' : 'disabled' %>>
+<% group.sections.forEach(function (s, si) { %>
+  <section class="panel" id="s<%= si %>">
+    <h2><%= s.title %></h2>
+    <% if (s.help) { %><p class="small muted"><%= s.help %></p><% } %>
+    <% s.fields.forEach(function (f) { const name = fk(f.key); const val = content.raw(f.key); const custom = content.isCustomised(f.key); %>
+      <div class="field field--<%= f.type %>">
+        <div class="field__head">
+          <label <%= ['text','textarea'].includes(f.type) ? 'for=' + name : '' %>><%= f.label %></label>
+          <% if (custom && canEdit) { %><button class="link-btn" formaction="/admin/funnel/content/<%= group.group %>/reset" formnovalidate name="key" value="<%= f.key %>" data-confirm="Restore the default text for this field? Unsaved changes on this page will be lost.">Restore default</button><% } %>
+        </div>
+        <% if (f.type === 'text') { %>
+          <input id="<%= name %>" name="<%= name %>" value="<%= val %>" maxlength="400">
+        <% } else if (f.type === 'textarea') { %>
+          <textarea id="<%= name %>" name="<%= name %>" rows="<%= Math.min(10, Math.max(3, Math.ceil(String(val).length / 90))) %>" maxlength="4000"><%= val %></textarea>
+        <% } else if (f.type === 'toggle') { %>
+          <label class="check"><input type="checkbox" name="<%= name %>" value="true" <%= val === 'true' ? 'checked' : '' %>> Enabled</label>
+        <% } else if (f.type === 'image') { %>
+          <%- imgPicker(name, val) %><div class="hint"><a href="/admin/funnel/media">Upload images →</a></div>
+        <% } else if (f.type === 'list') { const items = content.list(f.key); %>
+          <div class="list-editor" data-list="<%= name %>">
+            <ol class="list-items">
+              <% items.forEach(function (item, i) { %>
+                <li class="list-item">
+                  <div class="list-item__fields">
+                  <% f.itemFields.forEach(function (sub) { %>
+                    <label class="sub"><span><%= sub.label %></span><% if (sub.multiline) { %><textarea rows="2" name="<%= name %>[<%= i %>][<%= sub.name %>]" data-sub="<%= sub.name %>"><%= item[sub.name] || '' %></textarea><% } else { %><input name="<%= name %>[<%= i %>][<%= sub.name %>]" data-sub="<%= sub.name %>" value="<%= item[sub.name] || '' %>"><% } %></label>
+                  <% }) %>
+                  </div>
+                  <div class="list-item__tools"><button type="button" data-move="-1" aria-label="Move up">↑</button><button type="button" data-move="1" aria-label="Move down">↓</button><button type="button" data-remove aria-label="Remove">✕</button></div>
+                </li>
+              <% }) %>
+            </ol>
+            <template><li class="list-item"><div class="list-item__fields"><% f.itemFields.forEach(function (sub) { %><label class="sub"><span><%= sub.label %></span><% if (sub.multiline) { %><textarea rows="2" data-sub="<%= sub.name %>"></textarea><% } else { %><input data-sub="<%= sub.name %>"><% } %></label><% }) %></div><div class="list-item__tools"><button type="button" data-move="-1" aria-label="Move up">↑</button><button type="button" data-move="1" aria-label="Move down">↓</button><button type="button" data-remove aria-label="Remove">✕</button></div></li></template>
+            <button type="button" class="btn btn--sm btn--ghost" data-add>+ Add item</button>
+          </div>
+        <% } %>
+        <% if (f.help) { %><div class="hint"><%= f.help %></div><% } %>
+      </div>
+    <% }) %>
+  </section>
+<% }) %>
+<% if (canEdit) { %><div class="savebar"><span class="small muted">Changes go live immediately after saving.</span><button class="btn">Save changes</button></div><% } %>
+</fieldset>
+</form>
+<%- include('_bottom') %>

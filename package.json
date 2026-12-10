@@ -1,0 +1,39 @@
+{
+  "name": "sofia-kakkava-funnel",
+  "version": "1.0.0",
+  "description": "Sofia Kakkava — premium client acquisition funnel (lead magnet, nurture automation, application, booking, admin).",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "migrate": "node scripts/migrate.js",
+    "create-admin": "node scripts/create-admin.js",
+    "seed:sample": "node scripts/seed-sample.js",
+    "worker": "node scripts/worker.js",
+    "test": "node --test tests/*.test.js",
+    "test:ui": "node tests/ui/run-ui-checks.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/PreciousAdekunle784/sofiakakkava.git"
+  },
+  "license": "UNLICENSED",
+  "bugs": {
+    "url": "https://github.com/PreciousAdekunle784/sofiakakkava/issues"
+  },
+  "homepage": "https://github.com/PreciousAdekunle784/sofiakakkava#readme",
+  "dependencies": {
+    "better-sqlite3": "^13.2.0",
+    "cookie-parser": "^1.4.7",
+    "dotenv": "^18.0.10",
+    "ejs": "^7.0.2",
+    "express": "^4.22.3",
+    "helmet": "^9.0.0",
+    "multer": "^2.5.0",
+    "nodemailer": "^10.6.6"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=20.11"
+  }
+}

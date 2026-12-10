@@ -1,0 +1,12 @@
+<header class="site-header <%= locals.headerLight ? 'site-header--light' : '' %>">
+  <div class="container">
+    <a class="wordmark" href="/" aria-label="<%= site.brandName %> — home">
+      <% if (site.logoUrl) { %><img src="<%= site.logoUrl %>" alt="<%= site.brandName %>" width="180" height="34"><% } else { %><%= site.brandName %><% } %>
+    </a>
+    <% if (locals.headerCta) { %>
+      <a class="header-cta" href="<%= headerCta.href %>" data-track-cta="header"><span class="long"><%= headerCta.label %></span><span class="short"><%= headerCta.short || headerCta.label %></span></a>
+    <% } else if (locals.headerMeta) { %>
+      <span class="header-meta"><%= headerMeta %></span>
+    <% } %>
+  </div>
+</header>

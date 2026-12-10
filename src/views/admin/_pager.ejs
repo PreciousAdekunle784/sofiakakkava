@@ -1,0 +1,7 @@
+<% if (pages > 1) { const qs = (n) => { const q = Object.assign({}, query, { page: n }); return '?' + new URLSearchParams(q).toString(); }; %>
+<nav class="pager" aria-label="Pagination">
+  <% if (page > 1) { %><a href="<%= qs(page - 1) %>">← Prev</a><% } %>
+  <span>Page <%= page %> of <%= pages %></span>
+  <% if (page < pages) { %><a href="<%= qs(page + 1) %>">Next →</a><% } %>
+</nav>
+<% } %>

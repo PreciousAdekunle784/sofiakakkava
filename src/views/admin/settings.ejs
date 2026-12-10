@@ -1,0 +1,117 @@
+<%- include('_top') %>
+<% const inp = function (key, attrs) { const name = key.replace(/\./g, '__'); return '<input id="' + name + '" name="' + name + '" value="' + esc(s(key)) + '" ' + (attrs || '') + '>'; };
+   const ta = function (key, rows) { const name = key.replace(/\./g, '__'); return '<textarea id="' + name + '" name="' + name + '" rows="' + (rows || 3) + '">' + esc(s(key)) + '</textarea>'; };
+   const tog = function (key, label) { const name = key.replace(/\./g, '__'); return '<label class="check"><input type="checkbox" name="' + name + '" value="true"' + (s(key) === 'true' ? ' checked' : '') + '> ' + esc(label) + '</label>'; }; %>
+<div class="topbar"><div><h1>Settings</h1><div class="sub">Brand, sender, privacy &amp; consent, email automation, application options and qualification criteria.</div></div></div>
+<nav class="toc" aria-label="Settings"><a href="#qualification">Qualification</a><a href="#application">Application options</a><a href="#automation">Email timing</a><a href="#sender">Sender</a><a href="#privacy">Privacy &amp; consent</a><a href="#brand">Brand</a><a href="#display">Display</a></nav>
+
+<section class="panel" id="qualification">
+  <h2>Qualification criteria</h2>
+  <p class="small muted">You decide who is invited to book. Each answer can <strong>qualify</strong>, be <strong>flagged</strong> for your review, or be neutral. Nobody is turned away automatically unless you switch that on below — by default, anyone who doesn’t meet every enabled criterion waits for your personal review.</p>
+  <form method="post" action="/admin/settings/qualification" class="form-grid"><%- include('_csrf') %>
+    <% Object.keys(criteria).forEach(function (field) { const rule = (q.criteria && q.criteria[field]) || { enabled: false, qualifying: [], flag: [] }; %>
+      <fieldset class="criterion">
+        <legend><label class="check"><input type="checkbox" name="<%= field %>__enabled" value="true" <%= rule.enabled ? 'checked' : '' %>> <strong><%= criteria[field] %></strong></label></legend>
+        <table class="crit-table"><thead><tr><th>Answer</th><th>Qualifies</th><th>Flag for review</th></tr></thead><tbody>
+          <% (options[field] || []).forEach(function (o, i) { %><tr><td><%= o %></td>
+            <td><input type="checkbox" name="<%= field %>__qualifying" value="<%= o %>" aria-label="<%= o %> qualifies" <%= (rule.qualifying || []).includes(o) ? 'checked' : '' %>></td>
+            <td><input type="checkbox" name="<%= field %>__flag" value="<%= o %>" aria-label="<%= o %> flagged" <%= (rule.flag || []).includes(o) ? 'checked' : '' %>></td></tr><% }) %>
+        </tbody></table>
+      </fieldset>
+    <% }) %>
+    <label class="check"><input type="checkbox" name="auto_qualify" value="true" <%= q.auto_qualify ? 'checked' : '' %>> Automatically qualify applicants who meet <em>every</em> enabled criterion, and show them the booking calendar</label>
+    <label class="check"><input type="checkbox" name="auto_unqualify" value="true" <%= q.auto_unqualify ? 'checked' : '' %>> Automatically mark flagged applicants as “not a fit right now” <span class="muted">(off by default — they receive a polite review email either way)</span></label>
+    <div class="actions"><button class="btn">Save criteria</button></div>
+  </form>
+</section>
+
+<section class="panel" id="application">
+  <h2>Application answer options</h2>
+  <p class="small muted">One option per line. These are the choices shown for the multiple-choice questions. Editing labels resets that option’s qualification rule.</p>
+  <form method="post" action="/admin/settings/application" class="form-grid"><%- include('_csrf') %>
+    <div class="row-3">
+      <div class="field"><label for="monthly_revenue">Current monthly revenue</label><textarea id="monthly_revenue" name="monthly_revenue" rows="8"><%= (options.monthly_revenue || []).join('\n') %></textarea></div>
+      <div class="field"><label for="years_operating">Time operating</label><textarea id="years_operating" name="years_operating" rows="8"><%= (options.years_operating || []).join('\n') %></textarea></div>
+      <div class="field"><label for="investment_readiness">Investment readiness</label><textarea id="investment_readiness" name="investment_readiness" rows="8"><%= (options.investment_readiness || []).join('\n') %></textarea></div>
+    </div>
+    <div class="actions"><button class="btn">Save options</button></div>
+  </form>
+</section>
+
+<section class="panel" id="automation">
+  <h2>Email timing</h2>
+  <form method="post" action="/admin/settings/automation" class="form-grid"><%- include('_csrf') %>
+    <div class="row-2">
+      <div class="field"><label for="email__min_gap_hours">Minimum hours between nurture emails</label><%- inp('email.min_gap_hours', 'type="number" min="0" max="168"') %><div class="hint">Protects against bursts if the sequence was paused, or timings were edited.</div></div>
+      <div class="field"><label for="email__send_hour_utc">Send nurture emails from this hour (UTC, optional)</label><%- inp('email.send_hour_utc', 'type="number" min="0" max="23" placeholder="e.g. 7"') %><div class="hint">Leave empty to send at the scheduled time. 7 UTC ≈ 8–9am in Amsterdam.</div></div>
+    </div>
+    <%- tog('email.stop_on_application', 'Stop the nurture sequence when a lead applies') %>
+    <div class="actions"><button class="btn">Save timing</button></div>
+  </form>
+</section>
+
+<section class="panel" id="sender">
+  <h2>Sender</h2>
+  <form method="post" action="/admin/settings/sender" class="form-grid"><%- include('_csrf') %>
+    <div class="row-2">
+      <div class="field"><label for="sender__from_name">From name</label><%- inp('sender.from_name', 'maxlength="80"') %></div>
+      <div class="field"><label for="sender__from_email">From address</label><%- inp('sender.from_email', 'type="email" placeholder="hello@sofiakakkava.com"') %><div class="hint">Must be a verified sender/domain at your email provider.</div></div>
+      <div class="field"><label for="sender__reply_to">Reply-to address</label><%- inp('sender.reply_to', 'type="email"') %></div>
+      <div class="field"><label for="sender__notify_email">Send internal notifications to</label><%- inp('sender.notify_email', 'type="email"') %><div class="hint">New applications and bookings. Leave empty to turn off.</div></div>
+    </div>
+    <div class="actions"><button class="btn">Save sender</button></div>
+  </form>
+</section>
+
+<section class="panel" id="privacy">
+  <h2>Privacy &amp; consent</h2>
+  <p class="small muted">These details complete the <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>. Have the final policy reviewed by a qualified adviser before launch.</p>
+  <form method="post" action="/admin/settings/privacy" class="form-grid"><%- include('_csrf') %>
+    <div class="row-3">
+      <div class="field"><label for="privacy__controller_name">Data controller (legal entity)</label><%- inp('privacy.controller_name') %></div>
+      <div class="field"><label for="privacy__controller_address">Registered address</label><%- inp('privacy.controller_address') %></div>
+      <div class="field"><label for="privacy__contact_email">Privacy contact email</label><%- inp('privacy.contact_email', 'type="email"') %></div>
+    </div>
+    <div class="field"><span class="label">Opt-in format on the lead form</span>
+      <label class="check"><input type="radio" name="privacy__consent_mode" value="separate" <%= s('privacy.consent_mode') !== 'combined' ? 'checked' : '' %>> Separate: required privacy consent + optional email-series opt-in <span class="muted">(recommended for the EU)</span></label>
+      <label class="check"><input type="radio" name="privacy__consent_mode" value="combined" <%= s('privacy.consent_mode') === 'combined' ? 'checked' : '' %>> Combined: a single checkbox covering the framework and the email series</label>
+    </div>
+    <div class="row-2">
+      <div class="field"><label for="privacy__privacy_consent_text">Privacy consent text (separate mode)</label><%- ta('privacy.privacy_consent_text') %><div class="hint">“Privacy Policy” becomes a link automatically.</div></div>
+      <div class="field"><label for="privacy__marketing_consent_text">Email series opt-in text (separate mode)</label><%- ta('privacy.marketing_consent_text') %></div>
+      <div class="field"><label for="privacy__combined_consent_text">Combined consent text</label><%- ta('privacy.combined_consent_text') %></div>
+      <div class="field"><label for="privacy__application_consent_text">Application form consent text</label><%- ta('privacy.application_consent_text') %></div>
+    </div>
+    <div class="row-3">
+      <div class="field"><label for="privacy__retention_months_leads">Delete inactive leads after (months)</label><%- inp('privacy.retention_months_leads', 'type="number" min="0" max="120"') %><div class="hint">0 = keep until erased manually.</div></div>
+      <div class="field"><label for="privacy__retention_months_applications">Delete applications after (months)</label><%- inp('privacy.retention_months_applications', 'type="number" min="0" max="120"') %><div class="hint">Won clients are kept.</div></div>
+      <div class="field"><label for="privacy__policy_last_updated">Policy last updated</label><%- inp('privacy.policy_last_updated', 'type="date"') %></div>
+    </div>
+    <div class="actions"><button class="btn">Save privacy settings</button></div>
+  </form>
+</section>
+
+<section class="panel" id="brand">
+  <h2>Brand</h2>
+  <form method="post" action="/admin/settings/brand" class="form-grid"><%- include('_csrf') %>
+    <div class="row-2">
+      <div class="field"><label for="brand__name">Name</label><%- inp('brand.name', 'maxlength="80"') %></div>
+      <div class="field"><label for="brand__descriptor">Descriptor</label><%- inp('brand.descriptor', 'maxlength="160"') %></div>
+      <div class="field"><label for="brand__instagram">Instagram handle</label><%- inp('brand.instagram', 'maxlength="60"') %></div>
+      <div class="field"><label for="brand__website">Main website</label><%- inp('brand.website', 'type="url"') %></div>
+      <div class="field"><label for="brand__contact_email">Public contact email</label><%- inp('brand.contact_email', 'type="email"') %></div>
+      <div class="field"><label for="brand__business_address">Business address (email footers)</label><%- inp('brand.business_address', 'maxlength="300"') %><div class="hint">A postal address in marketing emails is required in many countries.</div></div>
+    </div>
+    <div class="actions"><button class="btn">Save brand</button></div>
+  </form>
+</section>
+
+<section class="panel" id="display">
+  <h2>Display</h2>
+  <form method="post" action="/admin/settings/display" class="form-grid"><%- include('_csrf') %>
+    <%- tog('display.show_placeholders', 'Show labelled placeholders where photos and testimonials have not been added yet') %>
+    <p class="small muted">Turn this off before launch if you prefer those sections to be hidden until real assets are uploaded.</p>
+    <div class="actions"><button class="btn">Save</button></div>
+  </form>
+</section>
+<%- include('_bottom') %>

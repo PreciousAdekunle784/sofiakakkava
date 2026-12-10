@@ -1,0 +1,30 @@
+<%- include('../partials/head', { bodyClass: 'page-booking' }) %>
+<%- include('../partials/header') %>
+<main id="main">
+  <section class="page-hero" aria-labelledby="book-title">
+    <div class="container">
+      <p class="eyebrow" data-reveal><%= c('booking.eyebrow') %></p>
+      <h1 class="display" id="book-title" style="max-width:18ch" data-reveal><%= c('booking.headline') %></h1>
+      <div class="lead" style="margin-top:28px;color:var(--on-dark-muted)" data-reveal><%- p('booking.body', { first_name: esc(firstName) }) %></div>
+    </div>
+  </section>
+  <section class="section section--ivory section--tight">
+    <div class="container">
+      <% if (cfg.provider === 'calendly' && calendlyUrl) { %>
+        <div class="booking-embed" data-booking data-booking-token="<%= token %>">
+          <div class="calendly-inline-widget" data-url="<%= calendlyUrl %>"></div>
+          <noscript><p style="padding:24px">JavaScript is required for the scheduler. <a href="<%= calendlyUrl %>" rel="noopener" target="_blank">Open the booking page</a>.</p></noscript>
+        </div>
+        <p class="cta-note">Times are shown in your local time zone. Available slots come directly from Sofia’s calendar, so a time can’t be double-booked.</p>
+      <% } else if (cfg.provider === 'external' && cfg.externalUrl) { %>
+        <div class="booking-fallback">
+          <p class="h3" style="margin-bottom:12px">Choose your time</p>
+          <p class="muted">The scheduler opens in a new tab. Please use the same email address as on your application (<strong><%= app.email %></strong>).</p>
+          <a class="btn" style="margin-top:24px" href="<%= cfg.externalUrl %>" target="_blank" rel="noopener" data-track-event="booking_click" data-track-label="external"><span class="btn__label">Open the scheduler</span><span class="arrow" aria-hidden="true"></span></a>
+          <p class="cta-note"><a href="/apply/confirmed/<%= token %>">I’ve booked my session →</a></p>
+        </div>
+      <% } %>
+    </div>
+  </section>
+</main>
+<%- include('../partials/footer', { extraScripts: ['/js/booking.js'] }) %>

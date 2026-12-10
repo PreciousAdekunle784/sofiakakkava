@@ -1,0 +1,178 @@
+<%- include('../partials/head', { bodyClass: 'page-landing' }) %>
+<%- include('../partials/header', { headerCta: { href: '#get', label: c('landing.form.cta'), short: 'Free framework' } }) %>
+<main id="main">
+
+  <!-- HERO -->
+  <section class="hero hero--landing" aria-labelledby="hero-title">
+    <div class="container hero__grid">
+      <div class="hero__copy">
+        <p class="eyebrow" data-reveal><%= c('landing.hero.eyebrow') %></p>
+        <h1 class="display hero__headline" id="hero-title" data-reveal style="--d:.08s">
+          <span><%= c('landing.hero.headline_1') %></span>
+          <span class="accent"><%= c('landing.hero.headline_2') %></span>
+        </h1>
+        <div class="hero__body" data-reveal style="--d:.16s"><%- p('landing.hero.body') %></div>
+        <a class="btn btn--gold hero__jump" href="#get" data-track-cta="landing-hero-mobile"><span class="btn__label"><%= c('landing.form.cta') %></span><span class="arrow" aria-hidden="true"></span></a>
+        <p class="hero__audience" data-reveal style="--d:.22s"><%= c('landing.hero.audience') %></p>
+        <p class="hero__credentials" data-reveal style="--d:.28s"><%= c('landing.hero.credentials') %></p>
+      </div>
+      <div class="hero__visual">
+        <div class="hero__portrait" data-reveal style="--d:.2s">
+          <%- include('../partials/portrait', { key: 'landing.hero.image', altKey: 'landing.hero.image_alt', label: 'Hero portrait of Sofia — warm, authentic, 4:5', framed: true, eager: true, dark: true }) %>
+        </div>
+        <div class="hero__formcard" id="get" data-reveal style="--d:.3s">
+          <%- include('../partials/lead-form', { variant: 'card', formId: 'lead-hero', cta: c('landing.form.cta'), heading: { kicker: 'Free strategic framework', title: c('landing.form.title'), subtitle: c('landing.form.subtitle') }, stacked: true }) %>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CONTRASTS -->
+  <section class="section--espresso section--tight" aria-label="Principles">
+    <div class="container">
+      <div class="contrasts">
+        <% list('landing.contrasts').forEach(function (x, i) { %>
+          <div class="contrast" data-reveal style="--d:<%= i * 0.1 %>s"><span class="contrast__not"><%= x.not %></span><span class="contrast__but"><%= x.but %></span></div>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. THE GROWTH PROBLEM -->
+  <section class="section section--ivory" aria-labelledby="problem-title">
+    <div class="container grid-2 grid-2--wide-right">
+      <div class="sticky-col">
+        <p class="eyebrow" data-reveal><%= c('landing.problem.eyebrow') %></p>
+        <h2 class="h2" id="problem-title" data-reveal><%- f('landing.problem.headline') %></h2>
+        <div class="lead muted" style="margin-top:28px" data-reveal><%- p('landing.problem.intro') %></div>
+      </div>
+      <div>
+        <ol class="numbered">
+          <% list('landing.problem.items').forEach(function (it, i) { %>
+            <li data-reveal><span class="num">0<%= i + 1 %></span><div><h3 class="h3"><%= it.title %></h3><p><%= it.body %></p></div></li>
+          <% }) %>
+        </ol>
+        <p class="statement" style="margin-top:56px" data-reveal><%- f('landing.problem.closing') %></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. THE FIVE STRUCTURAL SHIFTS -->
+  <section class="section section--dark" aria-labelledby="shifts-title">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div>
+          <p class="eyebrow" data-reveal><%= c('landing.shifts.eyebrow') %></p>
+          <h2 class="h2 h2--wide" id="shifts-title" data-reveal><%- f('landing.shifts.headline') %></h2>
+        </div>
+        <div class="lead muted" data-reveal><%- p('landing.shifts.intro') %></div>
+      </div>
+      <ol class="shifts">
+        <% const roman = ['I','II','III','IV','V','VI','VII','VIII']; list('landing.shifts.items').forEach(function (s, i) { %>
+          <li class="shift" data-reveal>
+            <span class="shift__num" aria-hidden="true"><%= roman[i] || i + 1 %></span>
+            <div><h3 class="shift__title"><span class="sr-only">Shift <%= i + 1 %>: </span><%= s.title %></h3><p class="shift__body"><%= s.body %></p></div>
+            <div class="shift__fromto">
+              <div><small>From</small><%= s.from %></div>
+              <div class="to"><small>To</small><span><%= s.to %></span></div>
+            </div>
+          </li>
+        <% }) %>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 3. WHAT THEY WILL DISCOVER -->
+  <section class="section section--white" aria-labelledby="discover-title">
+    <div class="container grid-2 grid-2--wide-right" style="align-items:center">
+      <div class="cover-wrap" data-reveal>
+        <% const cover = img('landing.discover.cover_image'); if (cover) { %>
+          <img class="cover-img" src="<%= cover %>" alt="Cover of <%= c('landing.discover.cover_title') %>" loading="lazy" width="840" height="1120">
+        <% } else { %>
+          <div class="cover" role="img" aria-label="Cover of <%= c('landing.discover.cover_title') %>">
+            <span class="cover__kicker"><%= c('landing.discover.cover_kicker') %></span>
+            <p class="cover__title"><strong>Framework</strong><%= c('landing.discover.cover_title') %></p>
+            <span class="cover__foot"><%= site.brandName %></span>
+          </div>
+        <% } %>
+      </div>
+      <div>
+        <p class="eyebrow" data-reveal><%= c('landing.discover.eyebrow') %></p>
+        <h2 class="h2" id="discover-title" data-reveal><%- f('landing.discover.headline') %></h2>
+        <div class="lead muted" style="margin:24px 0 36px" data-reveal><%- p('landing.discover.intro') %></div>
+        <ul class="marks">
+          <% list('landing.discover.items').forEach(function (it) { %><li data-reveal><%= it.text %></li><% }) %>
+        </ul>
+        <a class="btn" href="#get" style="margin-top:40px" data-track-cta="discover"><span class="btn__label"><%= c('landing.discover.cta') %></span><span class="arrow" aria-hidden="true"></span></a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. WHO THIS IS FOR -->
+  <section class="section section--dark" aria-labelledby="who-title">
+    <div class="container">
+      <div class="section-head">
+        <p class="eyebrow" data-reveal><%= c('landing.who.eyebrow') %></p>
+        <h2 class="h2 h2--wide" id="who-title" data-reveal><%- f('landing.who.headline') %></h2>
+      </div>
+      <div class="fit">
+        <div data-reveal><h3 class="h3">This is for</h3><ul class="fit-list"><% list('landing.who.for').forEach(function (x) { %><li><%= x.text %></li><% }) %></ul></div>
+        <div data-reveal style="--d:.1s"><h3 class="h3"><%= c('landing.who.not_title') %></h3><ul class="fit-list fit-list--not"><% list('landing.who.not').forEach(function (x) { %><li><%= x.text %></li><% }) %></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. AUTHORITY -->
+  <section class="section section--ivory" id="about" aria-labelledby="about-title">
+    <div class="container grid-2 grid-2--wide-right">
+      <div data-reveal>
+        <%- include('../partials/portrait', { key: 'about.image', altKey: 'about.image_alt', label: 'Portrait of Sofia — speaking, advising or at work, 4:5', framed: false }) %>
+      </div>
+      <div>
+        <p class="eyebrow" data-reveal><%= c('about.eyebrow') %></p>
+        <h2 class="h2 h2--wide" id="about-title" data-reveal><%- f('about.headline') %></h2>
+        <div style="margin-top:28px" data-reveal><%- p('about.body') %></div>
+        <div class="credentials" data-reveal>
+          <% list('about.credentials').forEach(function (cr) { %><div class="credential"><span class="credential__value"><%= cr.value %></span><span class="credential__label"><%= cr.label %></span></div><% }) %>
+        </div>
+        <%- include('../partials/book') %>
+        <p class="statement philosophy" data-reveal><%- f('about.philosophy') %></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. CLIENT PROOF -->
+  <% if (caseStudy || testimonials.length || site.showPlaceholders) { %>
+  <section class="section section--dark" aria-labelledby="proof-title">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div>
+          <p class="eyebrow" data-reveal><%= c('landing.proof.eyebrow') %></p>
+          <h2 class="h2" id="proof-title" data-reveal><%- f('landing.proof.headline') %></h2>
+        </div>
+        <div class="lead muted" data-reveal><%- p('landing.proof.intro') %></div>
+      </div>
+      <% if (caseStudy) { %><%- include('../partials/case-study', { cs: caseStudy }) %><% } %>
+      <%- include('../partials/testimonials', { items: testimonials, dark: true }) %>
+    </div>
+  </section>
+  <% } %>
+
+  <!-- 7. FINAL CTA -->
+  <section class="section section--espresso final" aria-labelledby="final-title" id="get-final">
+    <div class="container final__inner">
+      <div>
+        <p class="eyebrow" data-reveal>The €30K Client Ecosystem</p>
+        <h2 class="h2" id="final-title" data-reveal><%- f('landing.final.headline') %></h2>
+        <div class="lead muted" style="margin-top:24px" data-reveal><%- p('landing.final.body') %></div>
+      </div>
+      <div data-reveal>
+        <%- include('../partials/lead-form', { variant: 'card', formId: 'lead-final', cta: c('landing.final.cta'), errors: {}, values: {} }) %>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="sticky-cta" data-sticky-cta data-sticky-after="#get" data-sticky-hide="#get-final">
+  <a class="btn btn--gold" href="#get" data-track-cta="sticky-mobile"><span class="btn__label"><%= c('landing.form.cta') %></span><span class="arrow" aria-hidden="true"></span></a>
+</div>
+<%- include('../partials/footer') %>

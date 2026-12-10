@@ -1,0 +1,30 @@
+<%- include('_top') %>
+<div class="topbar"><div><h1>Users &amp; permissions</h1><div class="sub">Give your team access with the least privilege they need.</div></div></div>
+<section class="panel panel--flush"><div class="table-wrap"><table>
+<thead><tr><th>User</th><th>Role</th><th>Status</th><th>Last sign-in</th><th>Update</th></tr></thead><tbody>
+<% users.forEach(function (u) { %><tr>
+  <td><strong><%= u.name %></strong><div class="small muted"><%= u.email %></div></td>
+  <td><%= roleLabels[u.role] %></td>
+  <td><%- include('_badge', { value: u.is_active ? 'active' : 'stopped', label: u.is_active ? 'active' : 'disabled' }) %><% if (u.locked_until && new Date(u.locked_until) > new Date()) { %> <span class="badge badge--warn">locked</span><% } %></td>
+  <td class="small"><%= fmt.date(u.last_login_at, true) %></td>
+  <td><form method="post" action="/admin/users/<%= u.id %>" class="actions"><%- include('_csrf') %>
+    <select name="role" aria-label="Role" style="width:auto"><% roles.forEach(function (r) { %><option value="<%= r %>" <%= r === u.role ? 'selected' : '' %>><%= roleLabels[r] %></option><% }) %></select>
+    <select name="is_active" aria-label="Status" style="width:auto"><option value="1" <%= u.is_active ? 'selected' : '' %>>Active</option><option value="0" <%= !u.is_active ? 'selected' : '' %>>Disabled</option></select>
+    <input type="password" name="new_password" placeholder="Reset password (optional)" autocomplete="new-password" style="width:200px">
+    <button class="btn btn--sm">Save</button></form></td>
+</tr><% }) %>
+</tbody></table></div></section>
+<div class="cols cols--2" style="margin-top:22px">
+  <section class="panel"><h2>Invite a user</h2>
+    <form method="post" action="/admin/users"><%- include('_csrf') %>
+      <div class="form-row"><label for="un">Name</label><input id="un" name="name" required maxlength="80"></div>
+      <div class="form-row"><label for="ue">Email</label><input id="ue" type="email" name="email" required></div>
+      <div class="form-row"><label for="ur">Role</label><select id="ur" name="role"><% roles.forEach(function (r) { %><option value="<%= r %>" <%= r === 'editor' ? 'selected' : '' %>><%= roleLabels[r] %></option><% }) %></select></div>
+      <div class="form-row"><label for="up">Temporary password</label><input id="up" type="password" name="password" minlength="12" required autocomplete="new-password"><span class="help">Share it securely; they should change it on first sign-in (My account).</span></div>
+      <button class="btn">Create user</button></form></section>
+  <section class="panel"><h2>What each role can do</h2>
+    <table><thead><tr><th>Permission</th><% roles.forEach(function (r) { %><th class="num"><%= r %></th><% }) %></tr></thead><tbody>
+    <% Object.keys(permissions).forEach(function (p) { %><tr><td class="small"><%= p.replace(/_/g, ' ') %></td><% roles.forEach(function (r) { %><td class="num"><%= permissions[p].includes(r) ? '✓' : '' %></td><% }) %></tr><% }) %>
+    </tbody></table></section>
+</div>
+<%- include('_bottom') %>

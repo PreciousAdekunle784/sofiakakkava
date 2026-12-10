@@ -1,0 +1,9 @@
+<%- include('_top') %>
+<div class="topbar"><div><h1>Audit log</h1><div class="sub">Every sign-in and every change made in the admin. IP addresses are stored as salted hashes.</div></div></div>
+<section class="panel panel--flush"><div class="table-wrap"><table>
+<thead><tr><th>When</th><th>User</th><th>Action</th><th>Record</th><th>Details</th></tr></thead><tbody>
+<% if (!rows.length) { %><tr><td colspan="5" class="muted">No activity yet.</td></tr><% } %>
+<% rows.forEach(function (r) { %><tr><td class="small nowrap"><%= fmt.date(r.created_at, true) %></td><td class="small"><%= r.user_email || 'system' %></td><td><code><%= r.action %></code></td><td class="small"><%= r.entity_type || '' %> <%= r.entity_id || '' %></td><td class="small muted" style="max-width:420px;word-break:break-word"><%= fmt.truncate(r.details || '', 200) %></td></tr><% }) %>
+</tbody></table></div>
+<nav class="pager" style="padding:14px"><% if (page > 1) { %><a href="?page=<%= page - 1 %>">← Newer</a><% } %><% if (rows.length === 100) { %><a href="?page=<%= page + 1 %>">Older →</a><% } %></nav></section>
+<%- include('_bottom') %>

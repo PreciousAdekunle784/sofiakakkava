@@ -1,0 +1,36 @@
+<%- include('_top') %>
+<% const err = function (k) { return errors[k] ? '<div class="error">' + esc(errors[k]) + '</div>' : ''; }; const ms = metrics.length ? metrics : []; %>
+<div class="topbar"><div><div class="crumbs"><a href="/admin/funnel/case-studies">Case studies</a></div><h1><%= row.id === 'new' ? 'New case study' : row.client_name %></h1></div></div>
+<% if (row.source_note) { %><div class="callout"><strong>Approval record:</strong> <%= row.source_note %></div><% } %>
+<form method="post" action="/admin/funnel/case-studies/<%= row.id %>" class="panel form-grid narrow"><%- include('_csrf') %>
+<fieldset <%= can('edit_content') ? '' : 'disabled' %>>
+  <div class="row-2">
+    <div class="field"><label for="client_name">Client name (as approved)</label><input id="client_name" name="client_name" value="<%= row.client_name || '' %>" required maxlength="120"><%- err('client_name') %></div>
+    <div class="field"><label for="starting_point">Starting point</label><input id="starting_point" name="starting_point" value="<%= row.starting_point || '' %>" maxlength="300"></div>
+  </div>
+  <div class="field"><label for="headline">Headline</label><input id="headline" name="headline" value="<%= row.headline || '' %>" required maxlength="200"><%- err('headline') %></div>
+  <div class="field"><label for="summary">Story</label><textarea id="summary" name="summary" rows="6" maxlength="3000"><%= row.summary || '' %></textarea></div>
+  <div class="field"><label for="strategic_changes">Strategic changes (one per line)</label><textarea id="strategic_changes" name="strategic_changes" rows="5" maxlength="3000" placeholder="Only include what actually changed — confirm with the client."><%= row.strategic_changes || '' %></textarea></div>
+  <div class="field"><span class="label">Key numbers (up to 6)</span>
+    <div class="list-editor" data-list="metrics">
+      <ol class="list-items">
+        <% ms.forEach(function (m, i) { %><li class="list-item"><div class="list-item__fields list-item__fields--row"><label class="sub"><span>Value</span><input name="metrics[<%= i %>][value]" data-sub="value" value="<%= m.value %>" maxlength="40"></label><label class="sub"><span>Label</span><input name="metrics[<%= i %>][label]" data-sub="label" value="<%= m.label %>" maxlength="120"></label></div><div class="list-item__tools"><button type="button" data-move="-1" aria-label="Move up">↑</button><button type="button" data-move="1" aria-label="Move down">↓</button><button type="button" data-remove aria-label="Remove">✕</button></div></li><% }) %>
+      </ol>
+      <template><li class="list-item"><div class="list-item__fields list-item__fields--row"><label class="sub"><span>Value</span><input data-sub="value" maxlength="40"></label><label class="sub"><span>Label</span><input data-sub="label" maxlength="120"></label></div><div class="list-item__tools"><button type="button" data-move="-1" aria-label="Move up">↑</button><button type="button" data-move="1" aria-label="Move down">↓</button><button type="button" data-remove aria-label="Remove">✕</button></div></li></template>
+      <button type="button" class="btn btn--sm btn--ghost" data-add data-max="6">+ Add number</button>
+    </div>
+  </div>
+  <div class="field"><label for="disclaimer">Context disclaimer (required to publish)</label><textarea id="disclaimer" name="disclaimer" rows="3" maxlength="1000"><%= row.disclaimer || '' %></textarea><%- err('disclaimer') %><div class="hint">Explain that results reflect this client’s situation and effort and are not typical or guaranteed.</div></div>
+  <div class="field"><span class="label">Photo (optional)</span>
+    <div class="img-picker"><label class="img-opt"><input type="radio" name="photo_media_id" value="" <%= !row.photo_media_id ? 'checked' : '' %>><span class="img-opt__none">No photo</span></label><% images.forEach(function (m) { %><label class="img-opt"><input type="radio" name="photo_media_id" value="<%= m.id %>" <%= String(m.id) === String(row.photo_media_id) ? 'checked' : '' %>><img src="<%= imageUrl(m) %>" alt="<%= m.alt_text || m.original_name %>" loading="lazy"></label><% }) %></div></div>
+  <div class="row-2">
+    <div class="field"><label for="source_note">Approval record (internal)</label><input id="source_note" name="source_note" value="<%= row.source_note || '' %>" maxlength="500"></div>
+    <div class="field"><label for="position">Order</label><input id="position" name="position" type="number" min="0" max="999" value="<%= row.position || 0 %>"></div>
+  </div>
+  <label class="check"><input type="checkbox" name="is_verified" value="1" <%= row.is_verified ? 'checked' : '' %>> I confirm these results are accurate and the client approved publishing them</label>
+  <label class="check"><input type="checkbox" name="is_published" value="1" <%= row.is_published ? 'checked' : '' %>> Published</label><%- err('is_published') %>
+  <label class="check"><input type="checkbox" name="is_featured" value="1" <%= row.is_featured ? 'checked' : '' %>> Featured (shown in the “Real results” sections)</label>
+  <div><button class="btn">Save case study</button></div>
+</fieldset>
+</form>
+<%- include('_bottom') %>

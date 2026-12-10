@@ -1,0 +1,19 @@
+<%- include('_top') %>
+<div class="topbar">
+  <div><div class="crumbs"><a href="/admin/funnel">Funnel content</a></div><h1>Testimonials</h1><div class="sub">Only verified testimonials, approved by the client, can be published. Until then, the pages show a labelled placeholder.</div></div>
+  <% if (can('edit_content')) { %><a class="btn" href="/admin/funnel/testimonials/new">Add testimonial</a><% } %>
+</div>
+<section class="panel panel--flush">
+<% if (!rows.length) { %><div class="empty"><strong>No testimonials yet</strong>Add real client words once you have their written approval.</div><% } else { %>
+<div class="table-wrap"><table><thead><tr><th>Client</th><th>Quote</th><th>Shown on</th><th>Verified</th><th>Published</th><th></th></tr></thead><tbody>
+<% rows.forEach(function (t) { %><tr>
+  <td><a class="row-link" href="/admin/funnel/testimonials/<%= t.id %>"><%= t.name %></a><div class="small muted"><%= t.role_title %></div><% if (t.is_sample) { %><span class="badge badge--sample badge--plain">sample</span><% } %></td>
+  <td class="small"><%= fmt.truncate(t.quote, 110) %></td>
+  <td class="small"><%= t.show_on === 'both' ? 'Landing & apply' : t.show_on === 'landing' ? 'Landing page' : 'Apply page' %></td>
+  <td><%= t.is_verified ? '✓' : '—' %></td>
+  <td><%- include('_badge', { value: t.is_published ? 'active' : 'paused', label: t.is_published ? 'published' : 'draft' }) %></td>
+  <td><% if (can('edit_content')) { %><form class="inline-form" method="post" action="/admin/funnel/testimonials/<%= t.id %>/delete" data-confirm="Delete this testimonial?"><%- include('_csrf') %><button class="link-btn">Delete</button></form><% } %></td>
+</tr><% }) %>
+</tbody></table></div><% } %>
+</section>
+<%- include('_bottom') %>

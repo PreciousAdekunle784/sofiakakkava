@@ -1,0 +1,9 @@
+node_modules
+storage/*
+!storage/.gitkeep
+.env
+.env.*
+!.env.example
+.git
+test-results
+tests

@@ -1,0 +1,57 @@
+<%# Lead capture form. `variant`: 'hero' (dark) or 'card' (ivory). `formId` must be unique per page. %>
+<% const combined = locals.consentMode === 'combined'; const err = locals.errors || {}; const val = locals.values || {}; const dark = variant === 'hero'; %>
+<form class="lead-form form-card <%= dark ? 'form-card--dark' : '' %>" id="<%= formId %>" method="post" action="/lead" novalidate data-lead-form>
+  <% if (locals.heading) { %>
+    <span class="form-card__kicker"><%= heading.kicker %></span>
+    <h2 class="form-card__title"><%= heading.title %></h2>
+    <p class="form-card__subtitle"><%= heading.subtitle %></p>
+  <% } %>
+  <% if (Object.keys(err).length) { %><div class="form-alert" role="alert">Please check the highlighted fields.</div><% } %>
+  <div class="form-alert" role="alert" data-form-error hidden></div>
+  <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+  <input type="hidden" name="_ts" value="<%= stamp() %>">
+  <% ['utm_source','utm_medium','utm_campaign','utm_content','utm_term'].forEach(function (k) { %>
+    <input type="hidden" name="<%= k %>" value="<%= (locals.query && typeof query[k] === 'string') ? query[k].slice(0,100) : '' %>" data-utm="<%= k %>">
+  <% }) %>
+  <input type="hidden" name="referrer" value="" data-referrer>
+  <input type="hidden" name="landing_path" value="<%= path %>">
+  <input type="hidden" name="sid" value="" data-sid>
+  <div class="hp" aria-hidden="true"><label>Company URL <input type="text" name="company_url" tabindex="-1" autocomplete="off"></label></div>
+
+  <div class="form-grid <%= locals.stacked ? '' : 'form-grid--2' %>">
+    <div class="field <%= err.first_name ? 'has-error' : '' %>">
+      <label for="<%= formId %>-first">First name</label>
+      <input class="input" id="<%= formId %>-first" name="first_name" autocomplete="given-name" required maxlength="80" value="<%= val.first_name || '' %>" <% if (err.first_name) { %>aria-invalid="true" aria-describedby="<%= formId %>-first-err"<% } %>>
+      <span class="field-error" id="<%= formId %>-first-err" data-error-for="first_name"><%= err.first_name || '' %></span>
+    </div>
+    <div class="field <%= err.email ? 'has-error' : '' %>">
+      <label for="<%= formId %>-email">Email address</label>
+      <input class="input" id="<%= formId %>-email" type="email" name="email" autocomplete="email" required maxlength="254" inputmode="email" value="<%= val.email || '' %>" <% if (err.email) { %>aria-invalid="true" aria-describedby="<%= formId %>-email-err"<% } %>>
+      <span class="field-error" id="<%= formId %>-email-err" data-error-for="email"><%= err.email || '' %></span>
+    </div>
+  </div>
+  <div class="field <%= err.website ? 'has-error' : '' %>" style="margin-top:18px">
+    <label for="<%= formId %>-web">Business website or Instagram <span class="optional">(optional)</span></label>
+    <input class="input" id="<%= formId %>-web" name="website" autocomplete="url" maxlength="200" placeholder="yourbusiness.com or @handle" value="<%= val.website || '' %>">
+    <span class="field-error" data-error-for="website"><%= err.website || '' %></span>
+  </div>
+
+  <div class="form-grid" style="margin-top:22px">
+    <label class="check">
+      <input type="checkbox" name="privacy_consent" value="yes" required <%= val.privacy_consent === 'yes' ? 'checked' : '' %>>
+      <span><%- policyText(combined ? consentTexts.combined : consentTexts.privacy) %></span>
+    </label>
+    <span class="field-error" data-error-for="privacy_consent"><%= err.privacy_consent || '' %></span>
+    <% if (!combined) { %>
+    <label class="check">
+      <input type="checkbox" name="marketing_consent" value="yes" <%= val.marketing_consent === 'yes' ? 'checked' : '' %>>
+      <span><%= consentTexts.marketing %></span>
+    </label>
+    <% } %>
+  </div>
+  <% if (site.turnstileSiteKey) { %><div class="cf-turnstile" data-sitekey="<%= site.turnstileSiteKey %>" data-theme="<%= dark ? 'dark' : 'light' %>" style="margin-top:18px"></div><% } %>
+  <button type="submit" class="btn <%= dark ? 'btn--gold' : '' %> btn--block" style="margin-top:26px" data-track-cta="<%= formId %>">
+    <span class="btn__label"><%= cta %></span><span class="arrow" aria-hidden="true"></span>
+  </button>
+  <p class="form-trust"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M7 1 1 3.5v4C1 11 3.6 14 7 15c3.4-1 6-4 6-7.5v-4L7 1Z" fill="none" stroke="currentColor"/></svg><%= c('landing.form.note') %></p>
+</form>

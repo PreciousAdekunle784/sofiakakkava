@@ -1,0 +1,31 @@
+<%- include('_top') %>
+<div class="topbar">
+  <div><div class="crumbs"><a href="/admin/emails">Email automation</a></div><h1>Queue &amp; delivery log</h1><div class="sub">Every email is stored here before it is sent, so nothing is lost if a provider is briefly unavailable.</div></div>
+  <% if (can('edit_emails')) { %><form method="post" action="/admin/emails/process"><%- include('_csrf') %><button class="btn btn--ghost">Process due emails now</button></form><% } %>
+</div>
+<nav class="tabs" aria-label="Status">
+  <% [['scheduled','Scheduled'],['sent','Sent'],['failed','Failed'],['skipped','Skipped'],['canceled','Canceled']].forEach(function (t) { %><a href="?status=<%= t[0] %>" class="<%= status === t[0] ? 'is-active' : '' %>"><%= t[1] %></a><% }) %>
+</nav>
+<section class="panel panel--flush">
+<% if (!rows.length) { %><div class="empty"><strong>Nothing <%= status %></strong>Emails with this status will be listed here.</div><% } else { %>
+<div class="table-wrap"><table>
+  <thead><tr><th>Recipient</th><th>Email</th><th><%= status === 'scheduled' ? 'Scheduled for' : 'Updated' %></th><th>Attempts</th><th>Detail</th><th></th></tr></thead>
+  <tbody>
+  <% rows.forEach(function (s) { %>
+    <tr>
+      <td><% if (s.lead_id) { %><a href="/admin/leads/<%= s.lead_id %>"><%= s.first_name || s.to_email %></a><% } else { %><%= s.to_email %><% } %><div class="small muted"><%= s.to_email %></div><% if (s.is_sample) { %><span class="badge badge--sample badge--plain">sample</span><% } %></td>
+      <td class="small"><%= s.template_name || s.template_key %><% if (s.subject) { %><div class="muted"><%= fmt.truncate(s.subject, 60) %></div><% } %></td>
+      <td class="small nowrap"><%= fmt.date(status === 'scheduled' ? s.scheduled_for : (s.sent_at || s.updated_at), true) %></td>
+      <td><%= s.attempts %></td>
+      <td class="small"><%= s.last_error ? fmt.truncate(s.last_error, 90) : (s.skip_reason || (s.opened_at ? 'opened' : '')) %><%= s.clicked_at ? ' · clicked' : '' %></td>
+      <td class="nowrap"><% if (can('edit_emails')) { %>
+        <% if (['failed','skipped','canceled'].includes(s.status)) { %><form class="inline-form" method="post" action="/admin/emails/queue/<%= s.id %>/retry"><%- include('_csrf') %><button class="btn btn--sm btn--ghost">Retry</button></form><% } %>
+        <% if (s.status === 'scheduled') { %><form class="inline-form" method="post" action="/admin/emails/queue/<%= s.id %>/cancel"><%- include('_csrf') %><button class="btn btn--sm btn--ghost">Cancel</button></form><% } %>
+      <% } %></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table></div>
+<% } %>
+</section>
+<%- include('_bottom') %>

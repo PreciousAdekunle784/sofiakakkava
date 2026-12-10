@@ -1,0 +1,23 @@
+<%- include('_top') %>
+<% const err = function (k) { return errors[k] ? '<div class="error">' + esc(errors[k]) + '</div>' : ''; }; %>
+<div class="topbar"><div><div class="crumbs"><a href="/admin/funnel/testimonials">Testimonials</a></div><h1><%= row.id === 'new' ? 'New testimonial' : row.name %></h1></div></div>
+<form method="post" action="/admin/funnel/testimonials/<%= row.id %>" class="panel form-grid narrow"><%- include('_csrf') %>
+<fieldset <%= can('edit_content') ? '' : 'disabled' %>>
+  <div class="row-2">
+    <div class="field"><label for="name">Client name</label><input id="name" name="name" value="<%= row.name || '' %>" required maxlength="120"><%- err('name') %></div>
+    <div class="field"><label for="role_title">Role / business</label><input id="role_title" name="role_title" value="<%= row.role_title || '' %>" maxlength="160" placeholder="e.g. Founder, Leadership Consultancy"></div>
+  </div>
+  <div class="field"><label for="quote">Quote (client’s own words)</label><textarea id="quote" name="quote" rows="6" required maxlength="2000"><%= row.quote || '' %></textarea><%- err('quote') %></div>
+  <div class="field"><span class="label">Photo (optional)</span>
+    <div class="img-picker"><label class="img-opt"><input type="radio" name="photo_media_id" value="" <%= !row.photo_media_id ? 'checked' : '' %>><span class="img-opt__none">No photo</span></label><% images.forEach(function (m) { %><label class="img-opt"><input type="radio" name="photo_media_id" value="<%= m.id %>" <%= String(m.id) === String(row.photo_media_id) ? 'checked' : '' %>><img src="<%= imageUrl(m) %>" alt="<%= m.alt_text || m.original_name %>" loading="lazy"></label><% }) %></div></div>
+  <div class="row-2">
+    <div class="field"><label for="show_on">Show on</label><select id="show_on" name="show_on"><% [['both','Landing & apply pages'],['landing','Landing page only'],['apply','Apply page only']].forEach(function (o) { %><option value="<%= o[0] %>" <%= row.show_on === o[0] ? 'selected' : '' %>><%= o[1] %></option><% }) %></select></div>
+    <div class="field"><label for="position">Order</label><input id="position" name="position" type="number" min="0" max="999" value="<%= row.position || 0 %>"></div>
+  </div>
+  <div class="field"><label for="source_note">Approval record (internal)</label><input id="source_note" name="source_note" value="<%= row.source_note || '' %>" maxlength="500" placeholder="e.g. Approved by email, 12 March 2026"></div>
+  <label class="check"><input type="checkbox" name="is_verified" value="1" <%= row.is_verified ? 'checked' : '' %>> I confirm this is a real client testimonial and the client approved its use</label>
+  <label class="check"><input type="checkbox" name="is_published" value="1" <%= row.is_published ? 'checked' : '' %>> Published on the website</label><%- err('is_published') %>
+  <div><button class="btn">Save testimonial</button></div>
+</fieldset>
+</form>
+<%- include('_bottom') %>

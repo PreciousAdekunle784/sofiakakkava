@@ -1,0 +1,47 @@
+<%- include('_top') %>
+<div class="topbar"><div><div class="crumbs"><a href="/admin/funnel">Funnel content</a></div><h1>Media &amp; lead magnet</h1><div class="sub">Upload Sofia’s real photography and the framework PDF. Files are checked by content, not just extension.</div></div></div>
+<div class="cols cols--2">
+  <section class="panel"><h2>The framework PDF</h2>
+    <p class="small muted">This is the file every lead downloads from the thank-you page and the delivery email. Until one is active, leads receive a clearly-labelled placeholder.</p>
+    <% if (can('edit_content')) { %>
+    <form method="post" action="/admin/funnel/media/lead-magnet" enctype="multipart/form-data" class="stack-sm"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="field"><label for="pdf">PDF file (max 40 MB)</label><input id="pdf" type="file" name="file" accept="application/pdf" required></div>
+      <label class="check"><input type="checkbox" name="activate" value="1" checked> Make this the active framework</label>
+      <button class="btn btn--sm">Upload PDF</button>
+    </form><% } %>
+    <ul class="file-list">
+      <% if (!pdfs.length) { %><li class="muted small">No PDFs uploaded yet.</li><% } %>
+      <% pdfs.forEach(function (m) { const active = String(m.id) === String(activeId); %>
+        <li><span><strong><%= m.original_name %></strong> <% if (active) { %><span class="badge badge--ok">active</span><% } %><br><span class="small muted"><%= (m.size / 1024 / 1024).toFixed(1) %> MB · <%= fmt.date(m.created_at) %></span></span>
+          <% if (can('edit_content')) { %><span class="actions">
+            <% if (!active) { %><form class="inline-form" method="post" action="/admin/funnel/media/<%= m.id %>/activate"><%- include('_csrf') %><button class="btn btn--sm btn--ghost">Make active</button></form>
+            <form class="inline-form" method="post" action="/admin/funnel/media/<%= m.id %>/delete" data-confirm="Delete this file?"><%- include('_csrf') %><button class="btn btn--sm btn--ghost">Delete</button></form><% } %>
+          </span><% } %>
+        </li>
+      <% }) %>
+    </ul>
+  </section>
+  <section class="panel"><h2>Upload an image</h2>
+    <p class="small muted">JPG, PNG, WebP or AVIF up to 8 MB. Use real photographs only. Portraits work best at 1200×1500 px or larger.</p>
+    <% if (can('edit_content')) { %>
+    <form method="post" action="/admin/funnel/media/image" enctype="multipart/form-data" class="stack-sm"><input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <div class="field"><label for="img">Image</label><input id="img" type="file" name="file" accept="image/jpeg,image/png,image/webp,image/avif" required></div>
+      <div class="field"><label for="alt">Description (alt text)</label><input id="alt" name="alt_text" maxlength="200" placeholder="e.g. Sofia Kakkava speaking on stage in Amsterdam"></div>
+      <button class="btn btn--sm">Upload image</button>
+    </form><% } %>
+  </section>
+</div>
+<section class="panel"><h2>Image library <span class="aside"><%= images.length %></span></h2>
+  <% if (!images.length) { %><div class="empty"><strong>No images yet</strong>Until you upload photographs, the site shows labelled placeholders where they belong.</div><% } else { %>
+  <div class="media-grid">
+    <% images.forEach(function (m) { %>
+      <figure class="media-item">
+        <img src="<%= imageUrl(m) %>" alt="<%= m.alt_text || m.original_name %>" loading="lazy">
+        <figcaption><span class="small"><%= m.original_name %></span><span class="small muted"><%= Math.round(m.size / 1024) %> KB</span>
+          <% if (can('edit_content')) { %><form method="post" action="/admin/funnel/media/<%= m.id %>/delete" data-confirm="Delete this image? Fields using it will fall back to their placeholder."><%- include('_csrf') %><button class="link-btn">Delete</button></form><% } %>
+        </figcaption>
+      </figure>
+    <% }) %>
+  </div><% } %>
+</section>
+<%- include('_bottom') %>

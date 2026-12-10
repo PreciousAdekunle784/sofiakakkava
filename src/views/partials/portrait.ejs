@@ -1,0 +1,11 @@
+<%# Renders an uploaded photo, a clearly-labelled placeholder, or (placeholders hidden) a typographic monogram. %>
+<% const src = img(key); %>
+<div class="portrait <%= locals.framed ? 'portrait--framed' : '' %>">
+  <% if (src) { %>
+    <img src="<%= src %>" alt="<%= c(altKey) %>" loading="<%= locals.eager ? 'eager' : 'lazy' %>" <% if (locals.eager) { %>fetchpriority="high"<% } %> width="960" height="1200">
+  <% } else if (site.showPlaceholders) { %>
+    <%- placeholder(label, { tall: true, dark: !!locals.dark }) %>
+  <% } else { %>
+    <div class="monogram" aria-hidden="true">SK</div>
+  <% } %>
+</div>

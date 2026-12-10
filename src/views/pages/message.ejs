@@ -1,0 +1,11 @@
+<%- include('../partials/head') %>
+<%- include('../partials/header') %>
+<main id="main">
+  <section class="page-hero" style="min-height:70vh"><div class="container" style="max-width:900px">
+    <p class="eyebrow"><%= eyebrow %></p>
+    <h1 class="display" style="font-size:clamp(2.2rem,4.6vw,4rem)"><%= headline %></h1>
+    <p class="lead" style="margin-top:24px;color:var(--on-dark-muted)"><%= body %></p>
+    <% if (locals.cta) { %><a class="btn btn--gold" style="margin-top:36px" href="<%= cta.href %>"><span class="btn__label"><%= cta.label %></span><span class="arrow" aria-hidden="true"></span></a><% } %>
+  </div></section>
+</main>
+<%- include('../partials/footer') %>

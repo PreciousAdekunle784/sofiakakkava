@@ -1,0 +1,51 @@
+<%- include('_top') %>
+<% const canEdit = can('edit_emails'); const err = function (k) { return errors[k] ? '<div class="error">' + esc(errors[k]) + '</div>' : ''; }; %>
+<div class="topbar">
+  <div><div class="crumbs"><a href="/admin/emails">Email automation</a></div><h1><%= t.name %></h1><div class="sub"><%= t.kind === 'sequence' ? 'Nurture sequence' : 'Transactional email' %> · <code><%= t.key %></code><%= t.updated_by ? ' · last edited by ' + t.updated_by + ' ' + fmt.date(t.updated_at, true) : '' %></div></div>
+  <% if (stats) { %><div class="mini-stats mini-stats--inline"><div><strong><%= stats.sent || 0 %></strong><span>sent</span></div><div><strong><%= stats.sent ? fmt.pct(stats.opened / stats.sent) : '—' %></strong><span>opened</span></div><div><strong><%= stats.sent ? fmt.pct(stats.clicked / stats.sent) : '—' %></strong><span>clicked</span></div></div><% } %>
+</div>
+<% if (t.admin_note) { %><div class="callout"><strong>Note:</strong> <%= t.admin_note %></div><% } %>
+<div class="cols cols--edit">
+  <form method="post" action="/admin/emails/<%= t.id %>" class="panel form-grid"><%- include('_csrf') %>
+    <fieldset <%= canEdit ? '' : 'disabled' %>>
+    <div class="field"><label for="name">Internal name</label><input id="name" name="name" value="<%= t.name %>" maxlength="120"></div>
+    <div class="field"><label for="subject">Subject line</label><input id="subject" name="subject" value="<%= t.subject %>" maxlength="200" required><%- err('subject') %></div>
+    <div class="field"><label for="preheader">Preview text</label><input id="preheader" name="preheader" value="<%= t.preheader || '' %>" maxlength="200"><div class="hint">Shown after the subject in most inboxes.</div></div>
+    <div class="field"><label for="body">Body</label><textarea id="body" name="body" rows="18" required class="mono"><%= t.body %></textarea><%- err('body') %>
+      <div class="hint">Blank line = new paragraph · <code>*italic*</code> · <code>**bold**</code> · <code>## Heading</code> · <code>- list item</code> · <code>&gt; quote</code> · <code>[link text](https://…)</code></div></div>
+    <div class="row-2">
+      <div class="field"><label for="cta_label">Button label</label><input id="cta_label" name="cta_label" value="<%= t.cta_label || '' %>" maxlength="80"></div>
+      <div class="field"><label for="cta_url">Button link</label><input id="cta_url" name="cta_url" value="<%= t.cta_url || '' %>" maxlength="500" placeholder="{{apply_link}} or https://…"><%- err('cta_url') %></div>
+    </div>
+    <% if (t.kind === 'sequence') { const days = t.delay_hours % 24 === 0; %>
+    <div class="row-2">
+      <div class="field"><label for="delay_value">Send after sign-up</label><div class="copy-row"><input id="delay_value" name="delay_value" type="number" min="0" max="8760" value="<%= days ? t.delay_hours / 24 : t.delay_hours %>"><select name="delay_unit" aria-label="Unit"><option value="days" <%= days ? 'selected' : '' %>>days</option><option value="hours" <%= days ? '' : 'selected' %>>hours</option></select></div><div class="hint">Changing the timing moves emails already scheduled.</div></div>
+      <div class="field"><span class="label">Consent</span><p class="small" style="margin:8px 0 0"><%= t.requires_marketing_consent ? 'Sent only to leads who opted in to the email series.' : 'Delivery email — sent to everyone who requests the framework.' %></p></div>
+    </div>
+    <% } %>
+    <label class="check"><input type="checkbox" name="is_active" value="1" <%= t.is_active ? 'checked' : '' %> <%= t.key === 'nurture_1' ? 'disabled' : '' %>> Active</label><% if (t.key === 'nurture_1') { %><input type="hidden" name="is_active" value="1"><div class="hint">The delivery email is always active — leads must receive what they asked for.</div><% } %><%- err('is_active') %>
+    <div><button class="btn">Save email</button></div>
+    </fieldset>
+  </form>
+  <div class="stack">
+    <section class="panel panel--flush"><h2>Preview <span class="aside">sample data</span></h2>
+      <iframe class="email-preview" src="/admin/emails/<%= t.id %>/preview" title="Email preview" sandbox="" loading="lazy"></iframe>
+      <p class="small muted" style="padding:0 24px 14px">Save to refresh the preview.</p>
+    </section>
+    <section class="panel"><h2>Merge tags</h2>
+      <p class="small muted">Click to copy. Use <code>{{first_name|there}}</code> to set a fallback.</p>
+      <div class="tags">
+        <% const tags = t.key.startsWith('internal_') ? ['full_name','email','business_name','qualification_status','session_time','admin_link'] : t.key.startsWith('booking_') ? ['first_name','full_name','session_time','reschedule_link','cancel_link','sender_name'] : t.key.startsWith('application_') ? ['first_name','full_name','business_name','booking_link','sender_name'] : ['first_name','framework_link','apply_link','sender_name']; %>
+        <% tags.forEach(function (k) { %><button type="button" class="tag" data-copy-text="{{<%= k %>}}">{{<%= k %>}}</button><% }) %>
+      </div>
+    </section>
+    <% if (canEdit) { %>
+    <section class="panel"><h2>Send a test</h2>
+      <form method="post" action="/admin/emails/<%= t.id %>/test" class="stack-sm"><%- include('_csrf') %>
+        <div class="field"><label for="to">Send to</label><input id="to" name="to" type="email" value="<%= admin.email %>"></div>
+        <button class="btn btn--sm btn--ghost">Send test email</button>
+      </form>
+    </section><% } %>
+  </div>
+</div>
+<%- include('_bottom') %>

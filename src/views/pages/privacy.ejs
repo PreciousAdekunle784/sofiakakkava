@@ -1,0 +1,37 @@
+<%- include('../partials/head', { bodyClass: 'page-privacy' }) %>
+<%- include('../partials/header') %>
+<% const controller = s('privacy.controller_name') || s('brand.name'); const contact = s('privacy.contact_email') || s('brand.contact_email'); %>
+<main id="main">
+  <section class="page-hero"><div class="container"><p class="eyebrow">Privacy</p><h1 class="display">Privacy Policy</h1>
+    <% if (s('privacy.policy_last_updated')) { %><p class="cta-note" style="margin-top:24px">Last updated: <%= fmtDate(s('privacy.policy_last_updated')) %></p><% } %></div></section>
+  <section class="section section--white section--tight">
+    <div class="container prose">
+      <% if (site.showPlaceholders || !s('privacy.controller_name') || !contact) { %>
+        <div class="legal-note"><strong>Template — legal review required before launch.</strong> Complete the controller details in Admin → Settings → Privacy and have this policy reviewed by a qualified adviser for your jurisdiction.</div>
+      <% } %>
+      <h2>Who we are</h2>
+      <p><%= controller %><% if (s('privacy.controller_address')) { %>, <%= s('privacy.controller_address') %><% } %> (“we”) is the controller of the personal data described here. <% if (contact) { %>Contact: <a href="mailto:<%= contact %>"><%= contact %></a>.<% } %></p>
+      <h2>What we collect and why</h2>
+      <ul>
+        <li><strong>Framework request:</strong> first name, email address and (optionally) your website or Instagram, to send you The €30K Client Ecosystem. Legal basis: your request (performing what you asked for) and your consent.</li>
+        <li><strong>Email series:</strong> if you opt in, we send a short series of emails about business architecture. Legal basis: consent, which you can withdraw at any time using the unsubscribe link in every email.</li>
+        <li><strong>Email engagement:</strong> whether our emails are opened and which links are clicked, to understand which content is useful. You can block this by disabling images in your email client; unsubscribing stops it entirely.</li>
+        <li><strong>Applications:</strong> the answers you give in the strategy-session application, to assess fit and contact you about it. Legal basis: steps taken at your request before entering into a contract, and legitimate interest in managing enquiries.</li>
+        <li><strong>Bookings:</strong> if you book a session, the scheduling provider shares your name, email and the chosen time with us.</li>
+        <li><strong>Website analytics:</strong> anonymous, cookie-free counts of page visits and form steps to measure how the site performs. No IP addresses are stored with these events.</li>
+        <li><strong>Analytics &amp; advertising cookies:</strong> only with your consent (see Cookies below).</li>
+      </ul>
+      <h2>Who we share it with</h2>
+      <p>We use trusted processors who act on our instructions: our hosting provider, our email delivery provider, our email-marketing platform (if used), our scheduling provider (Calendly), and — only with your consent — Google Analytics and Meta (Facebook) for measurement. Some processors may be located outside the EEA; where they are, transfers are protected by appropriate safeguards such as the EU Standard Contractual Clauses. We never sell your data.</p>
+      <h2>How long we keep it</h2>
+      <p>Framework requests without further contact are deleted after <%= s('privacy.retention_months_leads') || '24' %> months of inactivity. Applications that do not lead to an engagement are deleted after <%= s('privacy.retention_months_applications') || '36' %> months. Client records are kept as long as required for contractual and accounting obligations.</p>
+      <h2>Your rights</h2>
+      <p>You can request access to, correction of, or deletion of your personal data; object to or restrict processing; request portability; and withdraw consent at any time. <% if (contact) { %>Email <a href="mailto:<%= contact %>"><%= contact %></a> to exercise these rights.<% } %> You also have the right to lodge a complaint with your local data protection authority.</p>
+      <h2>Cookies</h2>
+      <p>Essential cookies keep forms secure (for example, protection against cross-site request forgery). Analytics cookies (Google Analytics) and marketing cookies (Meta Pixel) are only set after you accept them in the cookie banner. You can change your choice at any time via “Cookie settings” in the footer. The booking calendar is provided by Calendly, which may set its own cookies when you use it.</p>
+      <h2>Security</h2>
+      <p>Data is transmitted over encrypted connections, access to the administration area is restricted and logged, and integration credentials are encrypted at rest.</p>
+    </div>
+  </section>
+</main>
+<%- include('../partials/footer') %>

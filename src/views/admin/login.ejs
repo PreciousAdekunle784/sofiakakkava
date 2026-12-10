@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex, nofollow">
+<title>Sign in · Admin · Sofia Kakkava</title><link rel="stylesheet" href="/css/admin.css?v=<%= v %>"><link rel="icon" href="/img/favicon.svg" type="image/svg+xml"></head>
+<body>
+<main class="login">
+  <form class="login__card" method="post" action="/admin/login" autocomplete="on">
+    <span class="brand">Sofia Kakkava</span>
+    <h1>Funnel admin</h1>
+    <p class="muted small" style="margin:0 0 24px">Private area. Activity is logged.</p>
+    <% if (error) { %><div class="err" role="alert"><%= error %></div><% } %>
+    <% if (needsSetup) { %><div class="callout">No admin account exists yet. Run <code>npm run create-admin</code> on the server, or set <code>ADMIN_BOOTSTRAP_EMAIL</code> and <code>ADMIN_BOOTSTRAP_PASSWORD</code> and restart.</div><% } %>
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input type="hidden" name="next" value="<%= next %>">
+    <div class="form-row"><label for="email">Email</label><input id="email" type="email" name="email" value="<%= email %>" autocomplete="username" required autofocus></div>
+    <div class="form-row"><label for="password">Password</label><input id="password" type="password" name="password" autocomplete="current-password" required></div>
+    <button class="btn" type="submit">Sign in</button>
+  </form>
+</main>
+</body></html>

@@ -1,0 +1,13 @@
+<%# Single-series column chart. series: [{day, <key>}], key, label. One hue, 4px rounded data-end, 2px gaps, hover tooltip, table fallback via title. %>
+<% const max = Math.max(1, ...series.map((d) => d[key])); const step = max <= 4 ? 1 : Math.ceil(max / 4); const top = Math.ceil(max / step) * step; const total = series.reduce((a, d) => a + d[key], 0); %>
+<div class="chart">
+  <div class="chart__title"><%= label %> per day</div>
+  <div class="chart__sub"><%= total %> in the last <%= series.length %> days</div>
+  <div class="chart-wrap">
+    <div class="cols-chart" role="img" aria-label="<%= label %> per day, last <%= series.length %> days, total <%= total %>">
+      <% for (let g = step; g <= top; g += step) { %><div class="gridline" style="bottom:<%= (g / top) * 100 %>%"><em><%= g %></em></div><% } %>
+      <% series.forEach(function (d) { %><div class="col" tabindex="0" data-tip="<%= fmt.date(d.day) %>: <%= d[key] %> <%= label.toLowerCase() %>"><span style="height:<%= d[key] ? Math.max(2, (d[key] / top) * 100) : 0 %>%"></span></div><% }) %>
+    </div>
+    <div class="cols-axis"><span><%= fmt.date(series[0].day) %></span><span><%= fmt.date(series[series.length - 1].day) %></span></div>
+  </div>
+</div>

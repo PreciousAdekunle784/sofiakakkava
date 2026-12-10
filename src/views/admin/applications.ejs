@@ -1,0 +1,40 @@
+<%- include('_top') %>
+<div class="topbar">
+  <div><h1>Applications</h1><div class="sub"><%= counts.pending || 0 %> pending review · <%= counts.qualified || 0 %> qualified · <%= counts.unqualified || 0 %> not a fit right now</div></div>
+  <% if (can('export')) { %><a class="btn btn--ghost" href="/admin/applications/export.csv?<%= new URLSearchParams(Object.assign({}, query, { page: '' })).toString() %>">Export CSV</a><% } %>
+</div>
+<nav class="tabs" aria-label="Qualification">
+  <% [['', 'All'], ['pending', 'Pending review'], ['qualified', 'Qualified'], ['unqualified', 'Unqualified']].forEach(function (t) { %><a href="/admin/applications<%= t[0] ? '?status=' + t[0] : '' %>" class="<%= (query.status || '') === t[0] ? 'is-active' : '' %>"><%= t[1] %></a><% }) %>
+</nav>
+<form class="filters" method="get">
+  <input type="hidden" name="status" value="<%= query.status || '' %>">
+  <div class="f"><label for="q">Search</label><input type="search" id="q" name="q" value="<%= query.q || '' %>" placeholder="Name, email, business, industry"></div>
+  <div class="f"><label for="stage">Pipeline stage</label><select id="stage" name="stage"><option value="">All</option><% stages.forEach(function (s) { %><option value="<%= s %>" <%= query.stage === s ? 'selected' : '' %>><%= stageLabels[s] %></option><% }) %></select></div>
+  <div class="f"><label for="revenue">Monthly revenue</label><select id="revenue" name="revenue"><option value="">All</option><% revenueOptions.forEach(function (r) { %><option <%= query.revenue === r ? 'selected' : '' %>><%= r %></option><% }) %></select></div>
+  <div class="f"><label for="followup">Follow-up</label><select id="followup" name="followup"><option value="">All</option><option value="due" <%= query.followup === 'due' ? 'selected' : '' %>>Due / overdue</option></select></div>
+  <button class="btn">Filter</button> <a class="btn btn--ghost" href="/admin/applications">Reset</a>
+</form>
+<section class="panel panel--flush">
+<% if (!rows.length) { %><div class="empty"><strong>No applications found</strong>Applications from the strategy session form will appear here.</div><% } else { %>
+<div class="table-wrap"><table>
+  <thead><tr><th>Applicant</th><th>Revenue</th><th>Flagship</th><th>Investment readiness</th><th>Qualification</th><th>Stage</th><th>Call</th><th>Follow-up</th><th>Received</th></tr></thead>
+  <tbody>
+  <% rows.forEach(function (a) { const due = a.next_follow_up_at && a.next_follow_up_at <= new Date().toISOString() && !['won','lost'].includes(a.pipeline_stage); %>
+    <tr>
+      <td><a class="row-link" href="/admin/applications/<%= a.id %>"><%= a.full_name %></a><div class="small muted"><%= a.business_name %> · <%= a.industry %></div><% if (a.is_sample) { %><span class="badge badge--sample badge--plain">sample</span><% } %></td>
+      <td class="small nowrap"><%= a.monthly_revenue %></td>
+      <td class="small"><%= fmt.truncate(a.flagship_price, 40) %></td>
+      <td class="small"><%= fmt.truncate(a.investment_readiness, 48) %></td>
+      <td><%- include('_badge', { value: a.qualification_status }) %><% if (a.qualification_source === 'manual') { %><div class="small muted">manual</div><% } %></td>
+      <td><%- include('_badge', { value: a.pipeline_stage, label: stageLabels[a.pipeline_stage] }) %></td>
+      <td class="small nowrap"><% if (a.booking_status) { %><%- include('_badge', { value: a.booking_status }) %><div class="muted"><%= a.booking_time ? fmt.date(a.booking_time, true) : '' %></div><% } else { %>—<% } %></td>
+      <td class="small nowrap <%= due ? 'is-due' : '' %>"><%= a.next_follow_up_at ? fmt.date(a.next_follow_up_at) : '—' %></td>
+      <td class="small nowrap"><%= fmt.date(a.created_at, true) %></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table></div>
+<div style="padding:0 16px 14px"><%- include('_pager') %></div>
+<% } %>
+</section>
+<%- include('_bottom') %>

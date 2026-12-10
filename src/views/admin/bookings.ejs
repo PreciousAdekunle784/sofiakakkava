@@ -1,0 +1,35 @@
+<%- include('_top') %>
+<div class="topbar">
+  <div><h1>Bookings</h1><div class="sub">Strategy sessions booked through <%= cfg.provider === 'calendly' ? 'Calendly' : cfg.provider === 'external' ? 'your external scheduler' : 'the funnel' %>.</div></div>
+  <% if (can('integrations')) { %><a class="btn btn--ghost" href="/admin/integrations#booking">Booking settings</a><% } %>
+</div>
+<% if (cfg.provider === 'none' || !cfg.ready) { %><div class="callout callout--warn">No scheduling tool is connected yet. Qualified applicants currently see your fallback instructions instead of a calendar. <a href="/admin/integrations#booking">Connect Calendly or another scheduler →</a></div><% } else if (cfg.provider === 'calendly' && !(cfg.hasToken && cfg.hasSigningKey)) { %><div class="callout">Calendly is embedded. Add a personal access token and webhook signing key to verify bookings and receive cancellations automatically. <a href="/admin/integrations#booking">Finish setup →</a></div><% } %>
+<nav class="tabs" aria-label="Time range">
+  <% [['upcoming','Upcoming'],['past','Past'],['all','All']].forEach(function (t) { %><a href="?when=<%= t[0] %><%= status ? '&status=' + status : '' %>" class="<%= when === t[0] ? 'is-active' : '' %>"><%= t[1] %></a><% }) %>
+</nav>
+<form class="filters" method="get"><input type="hidden" name="when" value="<%= when %>">
+  <div class="f"><label for="status">Status</label><select id="status" name="status" data-autosubmit><option value="">All</option><% ['scheduled','completed','no_show','canceled','rescheduled'].forEach(function (s) { %><option value="<%= s %>" <%= status === s ? 'selected' : '' %>><%= s.replace('_', '-') %></option><% }) %></select></div>
+  <noscript><button class="btn">Filter</button></noscript>
+</form>
+<section class="panel panel--flush">
+<% if (!rows.length) { %><div class="empty"><strong>No sessions here</strong>Booked strategy sessions will appear here automatically.</div><% } else { %>
+<div class="table-wrap"><table>
+  <thead><tr><th>When</th><th>Applicant</th><th>Status</th><th>Source</th><th>Emails</th><th></th></tr></thead>
+  <tbody>
+  <% rows.forEach(function (b) { %>
+    <tr>
+      <td class="nowrap"><strong><%= b.start_time ? fmt.date(b.start_time, true) : 'Not confirmed' %></strong><% if (b.start_time && b.end_time) { %><div class="small muted"><%= Math.round((new Date(b.end_time) - new Date(b.start_time)) / 60000) %> min</div><% } %></td>
+      <td><% if (b.app_id) { %><a class="row-link" href="/admin/applications/<%= b.app_id %>"><%= b.full_name %></a><div class="small muted"><%= b.business_name %></div><% } else { %><%= b.invitee_name || b.invitee_email || 'Unmatched booking' %><div class="small muted">not linked to an application</div><% } %><% if (b.is_sample) { %><span class="badge badge--sample badge--plain">sample</span><% } %></td>
+      <td><%- include('_badge', { value: b.status }) %></td>
+      <td class="small"><%= b.provider %><%= b.verified ? ' · verified' : '' %></td>
+      <td class="small"><%= b.confirmation_sent_at ? 'confirmation ✓' : '—' %><%= b.reminder_sent_at ? ' · reminder ✓' : '' %></td>
+      <td class="nowrap"><% if (can('manage_records') && b.status === 'scheduled') { %>
+        <% [['completed','Done'],['no_show','No-show'],['canceled','Cancel']].forEach(function (s) { %><form class="inline-form" method="post" action="/admin/bookings/<%= b.id %>/status"><%- include('_csrf') %><input type="hidden" name="status" value="<%= s[0] %>"><input type="hidden" name="back" value="/admin/bookings?when=<%= when %>"><button class="btn btn--sm btn--ghost"><%= s[1] %></button></form><% }) %>
+      <% } %></td>
+    </tr>
+  <% }) %>
+  </tbody>
+</table></div>
+<% } %>
+</section>
+<%- include('_bottom') %>

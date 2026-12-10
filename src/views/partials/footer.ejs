@@ -1,0 +1,28 @@
+<footer class="site-footer">
+  <div class="container">
+    <p class="statement"><%- f('global.footer_line') %></p>
+    <nav class="footer-links" aria-label="Footer">
+      <a href="/privacy">Privacy</a>
+      <% if (site.tracking.consentBanner) { %><button type="button" data-consent-open>Cookie settings</button><% } %>
+      <% if (site.instagram) { %><a href="https://instagram.com/<%= site.instagram.replace('@','') %>" rel="noopener" target="_blank"><%= site.instagram %></a><% } %>
+    </nav>
+    <div class="footer-bottom">
+      <span class="wordmark"><%= site.brandName %></span>
+      <span><%= c('global.copyright') %></span>
+    </div>
+  </div>
+</footer>
+<%- include('consent') %>
+<script type="application/json" id="sk-config"><%- JSON.stringify({
+  csrf: csrfToken,
+  page: locals.pageEvent || null,
+  conversions: locals.conversions || [],
+  consentBanner: site.tracking.consentBanner,
+  ga4: site.tracking.ga4Id || null,
+  gtm: site.tracking.gtmId || null,
+  pixel: site.tracking.metaPixelId || null
+}).replace(/</g, '\\u003c') %></script>
+<script src="/js/site.js?v=<%= v %>" defer></script>
+<% if (locals.extraScripts) { extraScripts.forEach(function (s) { %><script src="<%= s %>?v=<%= v %>" defer></script><% }) } %>
+</body>
+</html>

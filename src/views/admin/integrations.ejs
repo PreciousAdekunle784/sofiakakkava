@@ -1,0 +1,105 @@
+<%- include('_top') %>
+<% const sel = function (key, opts, labels) { const name = key.replace(/\./g, '__'); let h = '<select id="' + name + '" name="' + name + '">'; opts.forEach(function (o, i) { h += '<option value="' + o + '"' + (s(key) === o ? ' selected' : '') + '>' + esc(labels[i]) + '</option>'; }); return h + '</select>'; };
+   const inp = function (key, attrs) { const name = key.replace(/\./g, '__'); return '<input id="' + name + '" name="' + name + '" value="' + esc(s(key)) + '" ' + (attrs || '') + '>'; };
+   const tog = function (key, label) { const name = key.replace(/\./g, '__'); return '<label class="check"><input type="checkbox" name="' + name + '" value="true"' + (s(key) === 'true' ? ' checked' : '') + '> ' + esc(label) + '</label>'; };
+   const copy = function (id, val) { return '<div class="copy-row"><input id="' + id + '" readonly value="' + esc(val) + '"><button type="button" class="btn btn--sm btn--ghost" data-copy="#' + id + '">Copy</button></div>'; }; %>
+<div class="topbar"><div><h1>Integrations</h1><div class="sub">Connect email delivery, your email platform, scheduling, analytics and spam protection. Keys are encrypted at rest; environment variables always take precedence.</div></div></div>
+<nav class="toc" aria-label="Integrations"><a href="#email">Email delivery</a><a href="#esp">Email platform</a><a href="#booking">Scheduling</a><a href="#analytics">Analytics &amp; ads</a><a href="#spam">Spam protection</a><a href="#automation">Background jobs</a></nav>
+
+<section class="panel" id="email">
+  <h2>Email delivery <span class="aside">Active: <strong><%= effective.email %></strong><%= envProvider.email ? ' (from EMAIL_PROVIDER)' : '' %></span></h2>
+  <% if (effective.email === 'log') { %><div class="callout callout--warn">Emails are only being <strong>logged</strong>, not delivered. Leads will not receive the framework email until you connect a provider. The thank-you page still gives them the download.</div><% } %>
+  <form method="post" action="/admin/integrations/email" class="form-grid"><%- include('_csrf') %>
+    <div class="field"><label for="email__provider">Provider</label><%- sel('email.provider', ['log','smtp','postmark','resend'], ['Log only (development)','SMTP (Google Workspace, Microsoft 365, any SMTP)','Postmark (recommended)','Resend']) %></div>
+    <div class="row-3">
+      <%- include('_secret', { name: 'smtp_host' }) %><%- include('_secret', { name: 'smtp_port' }) %><%- include('_secret', { name: 'smtp_user' }) %>
+    </div>
+    <div class="row-3"><%- include('_secret', { name: 'smtp_pass' }) %><%- include('_secret', { name: 'postmark_token' }) %><%- include('_secret', { name: 'resend_api_key' }) %></div>
+    <div class="row-2"><div class="stack-sm"><%- tog('email.track_opens', 'Track opens (tracking pixel)') %><%- tog('email.track_clicks', 'Track clicks (signed redirect links)') %></div>
+      <%- include('_secret', { name: 'email_webhook_secret' }) %></div>
+    <div class="field"><span class="label">Bounce &amp; complaint webhook (Postmark / Resend)</span><%- copy('wh-email', baseUrl + '/webhooks/email?key=<your email webhook secret>') %><div class="hint">Bounces and spam complaints automatically suppress the address.</div></div>
+    <div class="actions"><button class="btn">Save email settings</button></div>
+  </form>
+  <form method="post" action="/admin/integrations/test/email" class="inline-form"><%- include('_csrf') %><button class="btn btn--sm btn--ghost">Send test email to <%= admin.email %></button></form>
+  <p class="small muted">Set the sender name and address under <a href="/admin/settings#sender">Settings → Sender</a>. Authenticate your sending domain (SPF, DKIM, DMARC) with your provider for inbox placement.</p>
+</section>
+
+<section class="panel" id="esp">
+  <h2>Email marketing platform <span class="aside">Active: <strong><%= effective.esp %></strong></span></h2>
+  <p class="small muted">Optional. Copies each lead (with consent status) to your platform. The built-in sequence keeps working either way — if your platform also sends emails, pause one of them to avoid duplicates.</p>
+  <form method="post" action="/admin/integrations/esp" class="form-grid"><%- include('_csrf') %>
+    <div class="field"><label for="esp__provider">Platform</label><%- sel('esp.provider', ['none','webhook','mailchimp','brevo','kit'], ['None','Webhook (Zapier, Make, n8n, your CRM)','Mailchimp','Brevo','Kit (ConvertKit)']) %></div>
+    <div class="row-2"><div class="field"><label for="esp__webhook_url">Webhook URL</label><%- inp('esp.webhook_url', 'type="url" placeholder="https://hooks.zapier.com/…"') %><div class="hint">Payload is signed with <code>X-Signature-SHA256</code> (HMAC-SHA256) when a secret is set.</div></div><%- include('_secret', { name: 'esp_webhook_secret' }) %></div>
+    <div class="row-3"><%- include('_secret', { name: 'mailchimp_api_key' }) %><div class="field"><label for="esp__mailchimp_list_id">Mailchimp audience ID</label><%- inp('esp.mailchimp_list_id') %></div><div class="field"><label for="esp__mailchimp_tags">Mailchimp tags (comma-separated)</label><%- inp('esp.mailchimp_tags') %></div></div>
+    <div class="row-3"><%- include('_secret', { name: 'brevo_api_key' }) %><div class="field"><label for="esp__brevo_list_id">Brevo list ID</label><%- inp('esp.brevo_list_id') %></div><div></div></div>
+    <div class="row-3"><%- include('_secret', { name: 'kit_api_key' }) %><div class="field"><label for="esp__kit_form_id">Kit form ID</label><%- inp('esp.kit_form_id') %></div><div class="field"><label for="esp__kit_tag">Kit tag ID (optional)</label><%- inp('esp.kit_tag') %></div></div>
+    <div class="actions"><button class="btn">Save platform settings</button></div>
+  </form>
+  <form method="post" action="/admin/integrations/test/esp" class="inline-form"><%- include('_csrf') %><button class="btn btn--sm btn--ghost">Send test webhook</button></form>
+</section>
+
+<section class="panel" id="booking">
+  <h2>Scheduling <span class="aside"><%= bookingCfg.ready ? 'Ready — qualified applicants can book' : 'Not connected — fallback instructions shown' %></span></h2>
+  <form method="post" action="/admin/integrations/booking" class="form-grid"><%- include('_csrf') %>
+    <div class="field"><label for="booking__provider">Scheduler</label><%- sel('booking.provider', ['none','calendly','external'], ['Not connected yet (show fallback instructions)','Calendly (embedded inline)','Another scheduler (link out)']) %></div>
+    <div class="row-2">
+      <div class="field"><label for="booking__calendly_url">Calendly event link</label><%- inp('booking.calendly_url', 'placeholder="https://calendly.com/your-name/strategy-session"') %><div class="hint">Create a dedicated private event type for strategy sessions.</div></div>
+      <div class="field"><label for="booking__external_url">External booking URL</label><%- inp('booking.external_url', 'type="url" placeholder="https://…"') %><div class="hint">Acuity, SavvyCal, Cal.com, TidyCal… Record bookings manually on the application.</div></div>
+    </div>
+    <div class="row-2"><%- include('_secret', { name: 'calendly_token' }) %><%- include('_secret', { name: 'calendly_signing_key' }) %></div>
+    <div class="field"><label for="booking__fallback_instructions">Fallback message (shown when no scheduler is connected)</label><textarea id="booking__fallback_instructions" name="booking__fallback_instructions" rows="3"><%= s('booking.fallback_instructions') %></textarea></div>
+    <div class="row-2"><div class="stack-sm"><%- tog('booking.redirect_qualified', 'Send qualified applicants straight to the booking page') %><%- tog('booking.send_confirmation_email', 'Send a branded confirmation email') %><%- tog('booking.send_reminder_email', 'Send a reminder email before the session') %></div>
+      <div class="field"><label for="booking__reminder_hours">Reminder (hours before)</label><%- inp('booking.reminder_hours', 'type="number" min="1" max="168"') %></div></div>
+    <div class="actions"><button class="btn">Save scheduling settings</button></div>
+  </form>
+  <div class="field"><span class="label">Calendly webhook endpoint</span><%- copy('wh-cal', baseUrl + '/webhooks/calendly') %><div class="hint">Receives <code>invitee.created</code> and <code>invitee.canceled</code>, verified with the signing key.</div></div>
+  <div class="actions">
+    <form method="post" action="/admin/integrations/test/calendly" class="inline-form"><%- include('_csrf') %><button class="btn btn--sm btn--ghost" <%= bookingCfg.hasToken ? '' : 'disabled' %>>Test Calendly connection</button></form>
+    <form method="post" action="/admin/integrations/calendly/webhook" class="inline-form" data-confirm="Create a Calendly webhook subscription pointing to this site?"><%- include('_csrf') %><button class="btn btn--sm btn--ghost" <%= bookingCfg.hasToken ? '' : 'disabled' %>>Create webhook automatically</button></form>
+  </div>
+</section>
+
+<section class="panel" id="analytics">
+  <h2>Analytics &amp; advertising</h2>
+  <p class="small muted">Browser tags load only after a visitor accepts the matching cookie category (Google Consent Mode v2). Conversions share one event ID between browser and server, so platforms de-duplicate them.</p>
+  <form method="post" action="/admin/integrations/analytics" class="form-grid"><%- include('_csrf') %>
+    <%- tog('tracking.consent_banner', 'Show the cookie consent banner (required in the EU when tags are installed)') %>
+    <div class="row-3">
+      <div class="field"><label for="tracking__ga4_id">GA4 measurement ID</label><%- inp('tracking.ga4_id', 'placeholder="G-XXXXXXXXXX"') %></div>
+      <div class="field"><label for="tracking__gtm_id">Google Tag Manager ID</label><%- inp('tracking.gtm_id', 'placeholder="GTM-XXXXXXX"') %><div class="hint">If GTM also fires GA4, leave the GA4 ID empty to avoid double counting.</div></div>
+      <div class="field"><label for="tracking__meta_pixel_id">Meta Pixel ID</label><%- inp('tracking.meta_pixel_id', 'placeholder="123456789012345"') %></div>
+    </div>
+    <div class="row-3">
+      <div class="stack-sm"><%- tog('tracking.meta_capi_enabled', 'Send conversions via Meta Conversions API') %><%- tog('tracking.ga4_mp_enabled', 'Send conversions via GA4 Measurement Protocol') %></div>
+      <%- include('_secret', { name: 'meta_capi_token' }) %><%- include('_secret', { name: 'ga4_api_secret' }) %>
+    </div>
+    <div class="row-3"><%- include('_secret', { name: 'meta_test_event_code' }) %><div></div><div></div></div>
+    <div class="actions"><button class="btn">Save analytics settings</button></div>
+  </form>
+  <details class="disclose"><summary>Conversion events sent</summary>
+    <table class="small"><thead><tr><th>Funnel step</th><th>GA4 / GTM event</th><th>Meta event</th></tr></thead><tbody>
+      <tr><td>Framework requested</td><td><code>generate_lead</code></td><td><code>Lead</code></td></tr>
+      <tr><td>Application submitted</td><td><code>application_submit</code></td><td><code>SubmitApplication</code></td></tr>
+      <tr><td>Qualified</td><td><code>qualify_lead</code> (server)</td><td><code>QualifiedApplication</code> (custom, server)</td></tr>
+      <tr><td>Session booked</td><td><code>booking_complete</code></td><td><code>Schedule</code></td></tr>
+      <tr><td>Client won</td><td><code>purchase</code> (server)</td><td><code>Purchase</code> (server)</td></tr>
+    </tbody></table>
+  </details>
+</section>
+
+<section class="panel" id="spam">
+  <h2>Spam protection</h2>
+  <p class="small muted">Always on: honeypot field, minimum completion time, rate limiting per IP. Optionally add Cloudflare Turnstile (privacy-friendly, no puzzles for most visitors).</p>
+  <form method="post" action="/admin/integrations/spam" class="form-grid"><%- include('_csrf') %>
+    <div class="row-2"><div class="field"><label for="spam__turnstile_site_key">Turnstile site key</label><%- inp('spam.turnstile_site_key') %></div><%- include('_secret', { name: 'turnstile_secret' }) %></div>
+    <div class="actions"><button class="btn">Save</button></div>
+  </form>
+</section>
+
+<section class="panel" id="automation">
+  <h2>Background jobs</h2>
+  <p class="small">Scheduled emails, reminders and retries run inside the web process every minute (<code>RUN_SCHEDULER=true</code>). On platforms that sleep idle processes, also call the cron endpoint every 5 minutes:</p>
+  <%- copy('cron', 'curl -X POST -H "X-Cron-Secret: $CRON_SECRET" ' + baseUrl + '/internal/cron') %>
+  <p class="small muted"><%= cronEnabled ? 'CRON_SECRET is set.' : 'CRON_SECRET is not set, so the cron endpoint is disabled.' %></p>
+</section>
+<%- include('_bottom') %>

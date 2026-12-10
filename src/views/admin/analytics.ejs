@@ -1,0 +1,33 @@
+<%- include('_top') %>
+<div class="topbar"><div><h1>Funnel analytics</h1><div class="sub">First-party, consent-free funnel events. Page-level events count once per browser session; conversions count once per person.</div></div><%- include('_range') %></div>
+<section class="panel"><h2>Funnel stages</h2><%- include('_funnel') %>
+  <p class="small muted" style="margin:14px 0 0">“Landing page views” and form starts are counted by the site itself (no cookies). Ad-blockers may hide some page views; leads, applications, bookings and sales are recorded server-side and are exact.</p></section>
+<section class="panel"><h2>Stage-to-stage conversion</h2><div class="rates"><% rates.forEach(function (x) { %><div><strong><%= x.value === null ? '—' : (x.value * 100).toFixed(1) + '%' %></strong><span><%= x.label %></span></div><% }) %></div></section>
+<div class="cols cols--2" style="margin-bottom:22px">
+  <section class="panel"><%- include('_bars', { series: daily, key: 'leads', label: 'Leads' }) %></section>
+  <section class="panel"><%- include('_bars', { series: daily, key: 'applications', label: 'Applications' }) %></section>
+</div>
+<div class="cols cols--2" style="margin-bottom:22px">
+  <section class="panel panel--flush"><h2>Leads by acquisition source</h2>
+    <div class="table-wrap"><table><thead><tr><th>Source</th><th class="num">Leads</th><th class="num">Applied</th><th class="num">Lead → application</th></tr></thead><tbody>
+    <% if (!sources.length) { %><tr><td colspan="4" class="muted">No leads in this period.</td></tr><% } %>
+    <% sources.forEach(function (s) { %><tr><td><a href="/admin/leads?source=<%= encodeURIComponent(s.source) %>"><%= s.source %></a></td><td class="num"><%= s.leads %></td><td class="num"><%= s.applied %></td><td class="num rate"><%= fmt.pct(s.applied, s.leads) %></td></tr><% }) %>
+    </tbody></table></div></section>
+  <section class="panel panel--flush"><h2>Campaigns (UTM)</h2>
+    <div class="table-wrap"><table><thead><tr><th>Campaign</th><th>Source</th><th class="num">Leads</th></tr></thead><tbody>
+    <% if (!campaigns.length) { %><tr><td colspan="3" class="muted">No leads in this period.</td></tr><% } %>
+    <% campaigns.forEach(function (s) { %><tr><td><%= s.campaign %></td><td><%= s.source %></td><td class="num"><%= s.leads %></td></tr><% }) %>
+    </tbody></table></div></section>
+</div>
+<div class="cols cols--2">
+  <section class="panel panel--flush"><h2>Server-side conversions (Meta CAPI / GA4 MP)</h2>
+    <div class="table-wrap"><table><thead><tr><th>Destination</th><th>Status</th><th class="num">Events</th><th>Last</th></tr></thead><tbody>
+    <% if (!deliveries.length) { %><tr><td colspan="4" class="muted">None yet. Configure under Integrations → Analytics; events are only sent with visitor consent.</td></tr><% } %>
+    <% deliveries.forEach(function (d) { %><tr><td><%= d.destination %></td><td><%- include('_badge', { value: d.status }) %></td><td class="num"><%= d.n %></td><td class="small"><%= fmt.date(d.last, true) %></td></tr><% }) %>
+    </tbody></table></div></section>
+  <section class="panel panel--flush"><h2>Recent events</h2>
+    <div class="table-wrap" style="max-height:420px;overflow:auto"><table><thead><tr><th>Event</th><th>Page / label</th><th>When</th></tr></thead><tbody>
+    <% recentEvents.forEach(function (e) { %><tr><td><code><%= e.event_name %></code></td><td class="small"><%= e.page || '' %> <%= e.label ? '· ' + e.label : '' %></td><td class="small nowrap"><%= fmt.date(e.created_at, true) %></td></tr><% }) %>
+    </tbody></table></div></section>
+</div>
+<%- include('_bottom') %>

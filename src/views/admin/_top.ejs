@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title><%= title %> · Admin · Sofia Kakkava</title>
+  <link rel="stylesheet" href="/css/admin.css?v=<%= v %>">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<div class="mobile-bar"><strong>Sofia Kakkava · Admin</strong><button type="button" data-nav-toggle aria-controls="side" aria-expanded="false">Menu</button></div>
+<div class="shell">
+  <%- include('_nav') %>
+  <main class="main" id="main">
+    <% if (flash) { %><div class="flash flash--<%= flash.type %>" role="status"><%= flash.message %></div><% } %>

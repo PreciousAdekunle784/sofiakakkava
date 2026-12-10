@@ -1,0 +1,89 @@
+<%- include('../partials/head', { bodyClass: 'page-form' }) %>
+<%- include('../partials/header', { headerLight: true, headerMeta: 'Private strategy session' }) %>
+<%
+  const q = {}; questions.forEach(function (x) { q[x.field] = { label: c('form.q.' + x.field + '.label') || x.label, help: c('form.q.' + x.field + '.help') }; });
+  const val = values || {}; const err = errors || {};
+  const steps = [
+    { title: c('form.step_1'), fields: ['full_name', 'email', 'business_name', 'website'] },
+    { title: c('form.step_2'), fields: ['industry', 'years_operating', 'monthly_revenue', 'primary_offer', 'flagship_price'] },
+    { title: c('form.step_3'), fields: ['growth_constraint', 'tried_already'] },
+    { title: c('form.step_4'), fields: ['target_outcome', 'why_now'] },
+    { title: c('form.step_5'), fields: ['investment_readiness', 'additional_info'] },
+  ];
+  const textareas = ['primary_offer', 'growth_constraint', 'tried_already', 'target_outcome', 'why_now', 'additional_info'];
+  const radios = { years_operating: options.years_operating, monthly_revenue: options.monthly_revenue, investment_readiness: options.investment_readiness };
+  const inputTypes = { email: ['email', 'email'], full_name: ['text', 'name'], website: ['text', 'url'], business_name: ['text', 'organization'] };
+  const optional = ['website', 'additional_info'];
+  let firstErrorStep = 0; steps.some(function (s, i) { if (s.fields.some(function (f) { return err[f]; })) { firstErrorStep = i; return true; } return false; });
+  if (err.application_consent && !firstErrorStep) firstErrorStep = 4;
+%>
+<main id="main" class="section--ivory">
+  <div class="container apply-shell">
+    <aside class="apply-aside">
+      <p class="eyebrow"><%= c('form.eyebrow') %></p>
+      <h1 class="h2"><%- f('form.headline') %></h1>
+      <div class="lead muted" style="margin-top:24px"><%- p('form.intro') %></div>
+      <div class="progress" aria-hidden="true">
+        <div class="progress__bar"><span data-progress></span></div>
+        <ol class="progress__steps"><% steps.forEach(function (s, i) { %><li data-progress-step="<%= i %>"><%= s.title %></li><% }) %></ol>
+      </div>
+      <p class="form-trust" style="margin-top:28px"><svg width="14" height="16" viewBox="0 0 14 16" aria-hidden="true"><path d="M7 1 1 3.5v4C1 11 3.6 14 7 15c3.4-1 6-4 6-7.5v-4L7 1Z" fill="none" stroke="currentColor"/></svg><%= c('form.confidential') %></p>
+    </aside>
+
+    <form class="app-form" method="post" action="/apply/application" novalidate data-app-form data-start-step="<%= firstErrorStep %>">
+      <% if (Object.keys(err).length) { %><div class="form-alert" role="alert" tabindex="-1" data-error-summary>Some answers need attention — they are highlighted below.</div><% } %>
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <input type="hidden" name="_ts" value="<%= stamp() %>">
+      <input type="hidden" name="sid" value="" data-sid>
+      <% ['utm_source','utm_medium','utm_campaign'].forEach(function (k) { %><input type="hidden" name="<%= k %>" value="<%= val[k] || '' %>" data-utm="<%= k %>"><% }) %>
+      <div class="hp" aria-hidden="true"><label>Company URL <input type="text" name="company_url" tabindex="-1" autocomplete="off"></label></div>
+
+      <% steps.forEach(function (step, si) { %>
+      <fieldset class="app-step" data-step="<%= si %>">
+        <legend><span class="step-of">Step <%= si + 1 %> of <%= steps.length %></span><span class="step-title"><%= step.title %></span></legend>
+        <% step.fields.forEach(function (fname) { const id = 'f-' + fname; const has = !!err[fname]; const desc = [q[fname].help ? id + '-help' : '', has ? id + '-err' : ''].filter(Boolean).join(' '); %>
+          <div class="field <%= has ? 'has-error' : '' %>" data-field="<%= fname %>">
+            <% if (radios[fname]) { %>
+              <span class="label" id="<%= id %>-label"><%= q[fname].label %></span>
+              <% if (q[fname].help) { %><span class="help" id="<%= id %>-help"><%= q[fname].help %></span><% } %>
+              <div class="choices <%= fname === 'investment_readiness' ? '' : 'choices--2' %>" role="radiogroup" aria-labelledby="<%= id %>-label" <% if (desc) { %>aria-describedby="<%= desc %>"<% } %>>
+                <% radios[fname].forEach(function (opt, oi) { %>
+                  <label class="choice"><input type="radio" name="<%= fname %>" value="<%= opt %>" <%= val[fname] === opt ? 'checked' : '' %> required><span><%= opt %></span></label>
+                <% }) %>
+              </div>
+            <% } else { %>
+              <label for="<%= id %>"><%= q[fname].label %><% if (optional.includes(fname)) { %> <span class="optional">(optional)</span><% } %></label>
+              <% if (q[fname].help) { %><span class="help" id="<%= id %>-help"><%= q[fname].help %></span><% } %>
+              <% if (textareas.includes(fname)) { %>
+                <textarea class="textarea" id="<%= id %>" name="<%= fname %>" rows="4" maxlength="3000" <%= optional.includes(fname) ? '' : 'required' %> <% if (desc) { %>aria-describedby="<%= desc %>"<% } %> <% if (has) { %>aria-invalid="true"<% } %>><%= val[fname] || '' %></textarea>
+              <% } else { const t = inputTypes[fname] || ['text', 'off']; %>
+                <input class="input" id="<%= id %>" name="<%= fname %>" type="<%= t[0] %>" autocomplete="<%= t[1] %>" maxlength="<%= fname === 'email' ? 254 : 200 %>" value="<%= val[fname] || '' %>" <%= optional.includes(fname) ? '' : 'required' %> <% if (desc) { %>aria-describedby="<%= desc %>"<% } %> <% if (has) { %>aria-invalid="true"<% } %>>
+              <% } %>
+            <% } %>
+            <span class="field-error" id="<%= id %>-err" data-error-for="<%= fname %>"><%= err[fname] || '' %></span>
+          </div>
+        <% }) %>
+        <% if (si === steps.length - 1) { %>
+          <div class="field <%= err.application_consent ? 'has-error' : '' %>" style="margin-top:32px">
+            <label class="check"><input type="checkbox" name="application_consent" value="yes" required <%= val.application_consent === 'yes' ? 'checked' : '' %>><span><%- policyText(consentText) %></span></label>
+            <span class="field-error" data-error-for="application_consent"><%= err.application_consent || '' %></span>
+          </div>
+          <% if (site.turnstileSiteKey) { %><div class="cf-turnstile" data-sitekey="<%= site.turnstileSiteKey %>" style="margin-top:20px"></div><% } %>
+        <% } %>
+        <div class="app-nav">
+          <% if (si > 0) { %><button type="button" class="btn-back" data-prev>← Back</button><% } else { %><span></span><% } %>
+          <% if (si < steps.length - 1) { %>
+            <button type="button" class="btn" data-next><span class="btn__label">Continue</span><span class="arrow" aria-hidden="true"></span></button>
+          <% } else { %>
+            <button type="submit" class="btn" data-submit><span class="btn__label"><%= c('form.submit') %></span><span class="arrow" aria-hidden="true"></span></button>
+          <% } %>
+        </div>
+      </fieldset>
+      <% }) %>
+      <div class="app-submit-static">
+        <button type="submit" class="btn btn--block"><span class="btn__label"><%= c('form.submit') %></span><span class="arrow" aria-hidden="true"></span></button>
+      </div>
+    </form>
+  </div>
+</main>
+<%- include('../partials/footer', { extraScripts: ['/js/application.js'] }) %>

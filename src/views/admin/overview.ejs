@@ -1,0 +1,49 @@
+<%- include('_top') %>
+<div class="topbar">
+  <div><h1>Overview</h1><div class="sub">How the funnel is performing, and what needs your attention.</div></div>
+  <%- include('_range') %>
+</div>
+<% if (hasSample) { %>
+  <div class="callout">This database contains <span class="badge badge--sample badge--plain">sample</span> records for previewing the dashboard. They are excluded from metrics unless “Include sample data” is ticked.
+    <% if (can('erase')) { %><form class="inline-form" method="post" action="/admin/sample-data/delete" data-confirm="Delete all sample leads, applications and bookings?"><%- include('_csrf') %> <button class="btn btn--sm btn--ghost">Delete sample data</button></form><% } %></div>
+<% } %>
+<% if (setup.done < setup.items.length) { %>
+<section class="panel">
+  <h2>Launch checklist <span class="aside"><%= setup.done %> of <%= setup.items.length %> complete</span></h2>
+  <div class="progress"><span style="width:<%= setup.done / setup.items.length * 100 %>%"></span></div>
+  <ul class="checklist"><% setup.items.forEach(function (i) { %><li class="<%= i.done ? 'done' : '' %>"><span class="dot"><%= i.done ? '✓' : '' %></span><a href="<%= i.href %>"><%= i.label %></a></li><% }) %></ul>
+</section>
+<% } %>
+<div class="kpis" aria-label="Key metrics">
+  <a class="kpi" href="/admin/leads"><span class="kpi__label">Total leads</span><span class="kpi__value"><%= o.totalLeads %></span><span class="kpi__sub"><%= o.marketingConsent %> opted in to emails</span></a>
+  <a class="kpi" href="/admin/leads"><span class="kpi__label">New leads</span><span class="kpi__value"><%= o.newLeads %></span><span class="kpi__sub">in period</span></a>
+  <a class="kpi" href="/admin/leads?download=yes"><span class="kpi__label">Framework downloads</span><span class="kpi__value"><%= o.downloads %></span><span class="kpi__sub"><%= o.totalDownloads %> downloads all time</span></a>
+  <a class="kpi" href="/admin/applications"><span class="kpi__label">Applications</span><span class="kpi__value"><%= o.applications %></span><span class="kpi__sub"><%= o.totalApplications %> all time</span></a>
+  <a class="kpi" href="/admin/applications?status=qualified"><span class="kpi__label">Qualified</span><span class="kpi__value"><%= o.qualified %></span><span class="kpi__sub"><%= o.pending %> pending review</span></a>
+  <a class="kpi" href="/admin/applications?status=unqualified"><span class="kpi__label">Unqualified</span><span class="kpi__value"><%= o.unqualified %></span><span class="kpi__sub">in period</span></a>
+  <a class="kpi" href="/admin/bookings"><span class="kpi__label">Calls booked</span><span class="kpi__value"><%= o.booked %></span><span class="kpi__sub"><%= o.upcoming %> upcoming</span></a>
+  <a class="kpi" href="/admin/bookings?status=completed&amp;when=all"><span class="kpi__label">Calls completed</span><span class="kpi__value"><%= o.completed %></span><span class="kpi__sub">in period</span></a>
+  <a class="kpi" href="/admin/applications?stage=won"><span class="kpi__label">Clients converted</span><span class="kpi__value"><%= o.converted %></span><span class="kpi__sub"><%= o.revenue ? fmt.money(o.revenue) + ' recorded' : 'deal value optional' %></span></a>
+  <a class="kpi" href="/admin/applications?followup=due"><span class="kpi__label">Follow-ups due</span><span class="kpi__value"><%= o.followUpsDue %></span><span class="kpi__sub">today or overdue</span></a>
+</div>
+<section class="panel"><h2>Stage-to-stage conversion</h2>
+  <div class="rates"><% rates.forEach(function (x) { %><div><strong><%= x.value === null ? '—' : (x.value * 100).toFixed(1) + '%' %></strong><span><%= x.label %></span></div><% }) %></div>
+</section>
+<div class="cols cols--2" style="margin-bottom:22px">
+  <section class="panel"><%- include('_bars', { series: daily, key: 'leads', label: 'Leads' }) %></section>
+  <section class="panel"><%- include('_bars', { series: daily, key: 'applications', label: 'Applications' }) %></section>
+</div>
+<div class="cols cols--main">
+  <section class="panel panel--flush"><h2>Latest applications <span class="aside"><a href="/admin/applications">View all →</a></span></h2>
+    <% if (!recentApps.length) { %><div class="empty"><strong>No applications yet</strong>They will appear here as soon as someone applies.</div><% } else { %>
+    <div class="table-wrap"><table><thead><tr><th>Applicant</th><th>Revenue</th><th>Qualification</th><th>Stage</th><th>Received</th></tr></thead><tbody>
+      <% recentApps.forEach(function (a) { %><tr><td><a class="row-link" href="/admin/applications/<%= a.id %>"><%= a.full_name %></a><div class="small muted"><%= a.business_name %></div><% if (a.is_sample) { %><span class="badge badge--sample badge--plain">sample</span><% } %></td><td class="small"><%= a.monthly_revenue %></td><td><%- include('_badge', { value: a.qualification_status }) %></td><td><%- include('_badge', { value: a.pipeline_stage, label: stageLabels[a.pipeline_stage] }) %></td><td class="small nowrap"><%= fmt.date(a.created_at) %></td></tr><% }) %>
+    </tbody></table></div><% } %>
+  </section>
+  <section class="panel panel--flush"><h2>Upcoming sessions <span class="aside"><a href="/admin/bookings">All bookings →</a></span></h2>
+    <% if (!upcoming.length) { %><div class="empty"><strong>Nothing scheduled</strong>Booked strategy sessions appear here.</div><% } else { %>
+    <div class="table-wrap"><table><tbody><% upcoming.forEach(function (b) { %><tr><td><% if (b.app_id) { %><a class="row-link" href="/admin/applications/<%= b.app_id %>"><%= b.full_name || b.invitee_name %></a><% } else { %><%= b.invitee_name %><% } %></td><td class="small nowrap"><%= fmt.date(b.start_time, true) %></td></tr><% }) %></tbody></table></div><% } %>
+  </section>
+</div>
+<section class="panel" style="margin-top:22px"><h2>Funnel <span class="aside"><a href="/admin/analytics">Full analytics →</a></span></h2><%- include('_funnel') %></section>
+<%- include('_bottom') %>

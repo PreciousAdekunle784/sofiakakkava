@@ -1,0 +1,60 @@
+<%- include('_top') %>
+<div class="topbar">
+  <div><div class="crumbs"><a href="/admin/leads">Leads</a></div><h1><%= lead.first_name %> <% if (lead.is_sample) { %><span class="badge badge--sample badge--plain">sample</span><% } %></h1><div class="sub"><%= lead.email %> · captured <%= fmt.date(lead.created_at, true) %></div></div>
+  <div class="actions">
+    <% if (can('contact')) { %><a class="btn btn--ghost" href="mailto:<%= lead.email %>">Email</a><% } %>
+    <% if (can('manage_records')) { %><form class="inline-form" method="post" action="/admin/leads/<%= lead.id %>/resend"><%- include('_csrf') %><button class="btn btn--ghost">Re-send framework</button></form><% } %>
+  </div>
+</div>
+<div class="cols cols--main">
+  <div class="stack">
+    <section class="panel"><h2>Contact &amp; acquisition</h2>
+      <dl class="dl">
+        <dt>Status</dt><dd><%- include('_badge', { value: lead.status }) %></dd>
+        <dt>Website / Instagram</dt><dd><% if (fmt.hrefFor(lead.website)) { %><a href="<%= fmt.hrefFor(lead.website) %>" target="_blank" rel="noopener noreferrer"><%= lead.website %></a><% } else { %><%= lead.website || '—' %><% } %></dd>
+        <dt>Source</dt><dd><%= lead.source %></dd>
+        <dt>UTM</dt><dd class="small"><%= [lead.utm_source, lead.utm_medium, lead.utm_campaign, lead.utm_content, lead.utm_term].filter(Boolean).join(' · ') || '—' %></dd>
+        <dt>Referrer</dt><dd class="small"><%= lead.referrer || '—' %></dd>
+        <dt>Landing page</dt><dd><%= lead.landing_path %></dd>
+        <dt>Requests</dt><dd><%= lead.submission_count %> form submission<%= lead.submission_count > 1 ? 's' : '' %></dd>
+        <dt>Framework</dt><dd><%= lead.download_count ? 'Downloaded ' + lead.download_count + '× (first ' + fmt.date(lead.first_downloaded_at, true) + ')' : 'Not downloaded yet' %></dd>
+        <dt>ESP sync</dt><dd><%= lead.esp_sync_status ? lead.esp_sync_status : 'not configured' %><% if (lead.esp_last_error) { %><div class="small" style="color:var(--bad)"><%= lead.esp_last_error %></div><% } %></dd>
+        <dt>Application</dt><dd><% if (apps.length) { apps.forEach(function (a) { %><a href="/admin/applications/<%= a.id %>">Application <%= fmt.date(a.created_at) %></a> <%- include('_badge', { value: a.qualification_status }) %><br><% }) } else { %>—<% } %></dd>
+      </dl>
+    </section>
+    <section class="panel panel--flush"><h2>Email sequence <span class="aside"><%- include('_badge', { value: lead.sequence_status }) %></span></h2>
+      <div class="table-wrap"><table><thead><tr><th>Email</th><th>Status</th><th>Scheduled / sent</th><th>Opened</th><th>Clicked</th></tr></thead><tbody>
+      <% if (!sends.length) { %><tr><td colspan="5" class="muted">No emails.</td></tr><% } %>
+      <% sends.forEach(function (s) { %><tr><td class="small"><%= s.subject || s.template_key %></td><td><%- include('_badge', { value: s.status }) %><% if (s.skip_reason) { %><div class="small muted"><%= s.skip_reason %></div><% } %><% if (s.last_error) { %><div class="small" style="color:var(--bad)"><%= fmt.truncate(s.last_error, 80) %></div><% } %></td><td class="small nowrap"><%= fmt.date(s.sent_at || s.scheduled_for, true) %></td><td class="small"><%= s.opened_at ? '✓ ' + s.open_count + '×' : '—' %></td><td class="small"><%= s.clicked_at ? '✓ ' + s.click_count + '×' : '—' %></td></tr><% }) %>
+      </tbody></table></div>
+      <% if (can('manage_records')) { %><div class="actions" style="padding:14px 24px">
+        <% [['pause','Pause sequence'],['resume','Resume'],['stop','Stop sequence']].forEach(function (a) { %><form class="inline-form" method="post" action="/admin/leads/<%= lead.id %>/sequence"><%- include('_csrf') %><input type="hidden" name="action" value="<%= a[0] %>"><button class="btn btn--sm btn--ghost"><%= a[1] %></button></form><% }) %>
+        <% if (lead.status === 'active') { %><form class="inline-form" method="post" action="/admin/leads/<%= lead.id %>/unsubscribe" data-confirm="Unsubscribe this lead from all marketing emails?"><%- include('_csrf') %><button class="btn btn--sm btn--danger">Unsubscribe</button></form><% } %>
+      </div><% } %>
+    </section>
+  </div>
+  <div class="stack">
+    <section class="panel"><h2>Consent record</h2>
+      <dl class="dl">
+        <dt>Privacy consent</dt><dd class="small"><%= fmt.date(lead.privacy_consent_at, true) %></dd>
+        <dt>Email series</dt><dd class="small"><%= lead.marketing_consent ? 'Yes — ' + fmt.date(lead.marketing_consent_at, true) : 'No' %></dd>
+        <dt>Unsubscribed</dt><dd class="small"><%= lead.unsubscribed_at ? fmt.date(lead.unsubscribed_at, true) : '—' %></dd>
+        <dt>Wording shown</dt><dd class="small muted"><%= lead.consent_text || '—' %></dd>
+      </dl>
+    </section>
+    <section class="panel" id="notes"><h2>Internal notes</h2>
+      <% if (can('manage_records')) { %><form method="post" action="/admin/leads/<%= lead.id %>/notes"><%- include('_csrf') %><textarea name="body" placeholder="Add a private note…" required maxlength="4000"></textarea><button class="btn btn--sm" style="margin-top:8px">Add note</button></form><% } %>
+      <ul class="timeline"><% notes.forEach(function (n) { %><li><div class="meta"><%= n.author_name %> · <%= fmt.date(n.created_at, true) %></div><div class="body"><%= n.body %></div></li><% }) %></ul>
+    </section>
+    <section class="panel"><h2>Funnel journey</h2>
+      <ul class="timeline"><% funnelEvents.forEach(function (e) { %><li><code><%= e.event_name %></code> <span class="small muted"><%= fmt.date(e.created_at, true) %></span></li><% }) %><% events.filter(function (e) { return e.type !== 'sent'; }).slice(0, 15).forEach(function (e) { %><li><code>email_<%= e.type %></code> <span class="small muted"><%= fmt.date(e.created_at, true) %><%= e.url ? ' · ' + fmt.truncate(e.url, 50) : '' %></span></li><% }) %></ul>
+    </section>
+    <% if (can('export') || can('erase')) { %>
+    <section class="panel danger-zone"><h2>Data protection</h2>
+      <% if (can('export')) { %><p class="small">Subject access request: download everything held about this person.</p><a class="btn btn--sm btn--ghost" href="/admin/leads/<%= lead.id %>/export.json">Export data (JSON)</a><% } %>
+      <% if (can('erase')) { %><hr><p class="small">Right to erasure: permanently removes personal data from this lead and any linked applications. Anonymous counts remain.</p>
+      <form method="post" action="/admin/leads/<%= lead.id %>/erase" data-confirm="Permanently erase this person’s data? This cannot be undone."><%- include('_csrf') %><input name="confirm" placeholder="Type ERASE" required pattern="ERASE" style="width:160px"> <button class="btn btn--sm btn--danger">Erase</button></form><% } %>
+    </section><% } %>
+  </div>
+</div>
+<%- include('_bottom') %>

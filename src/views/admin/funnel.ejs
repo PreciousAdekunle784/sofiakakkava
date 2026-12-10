@@ -1,0 +1,25 @@
+<%- include('_top') %>
+<div class="topbar">
+  <div><h1>Funnel content</h1><div class="sub">Edit every headline, paragraph, list and image on the funnel pages. Changes go live as soon as you save.</div></div>
+</div>
+<% if (!leadMagnet) { %><div class="callout callout--warn"><strong>Lead magnet not uploaded.</strong> Leads currently receive a clearly-labelled placeholder PDF. <a href="/admin/funnel/media">Upload The €30K Client Ecosystem PDF →</a></div><% } %>
+<div class="card-grid">
+  <% groups.forEach(function (g) { const fields = g.sections.reduce(function (n, s) { return n + s.fields.length; }, 0); const edited = g.sections.reduce(function (n, s) { return n + s.fields.filter(function (f) { return customised[f.key]; }).length; }, 0); %>
+    <a class="card" href="/admin/funnel/content/<%= g.group %>">
+      <span class="card__title"><%= g.title %></span>
+      <span class="small muted"><%= g.sections.length %> sections · <%= fields %> fields<%= edited ? ' · ' + edited + ' customised' : '' %></span>
+      <% if (g.path) { %><span class="small"><code><%= g.path %></code></span><% } %>
+    </a>
+  <% }) %>
+  <a class="card" href="/admin/funnel/media"><span class="card__title">Media &amp; lead magnet</span><span class="small muted"><%= counts.media %> image<%= counts.media === 1 ? '' : 's' %> · <%= leadMagnet ? 'framework PDF: ' + leadMagnet.original_name : 'framework PDF not uploaded' %></span></a>
+  <a class="card" href="/admin/funnel/testimonials"><span class="card__title">Testimonials</span><span class="small muted"><%= counts.testimonials %> total · <%= counts.testimonialsPublished %> published</span></a>
+  <a class="card" href="/admin/funnel/case-studies"><span class="card__title">Case studies</span><span class="small muted"><%= counts.cases %> total</span></a>
+</div>
+<section class="panel"><h2>Content principles</h2>
+  <ul class="small" style="margin:0;padding-left:18px;line-height:1.7">
+    <li>Only publish testimonials and results that are real and approved by the client. The site will not publish unverified proof.</li>
+    <li>Programme name, price, duration and terms are blank until you add them under <a href="/admin/funnel/content/apply">Application page → Programme</a>; empty fields are hidden from the page.</li>
+    <li>Use <code>*asterisks*</code> for the italic serif accent and <code>**double**</code> for bold.</li>
+  </ul>
+</section>
+<%- include('_bottom') %>

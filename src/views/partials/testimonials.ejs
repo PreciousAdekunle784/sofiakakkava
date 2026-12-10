@@ -1,0 +1,15 @@
+<% const list = locals.items || []; %>
+<% if (list.length) { %>
+  <div class="testimonials <%= list.length >= 3 ? 'testimonials--3' : '' %>">
+    <% list.forEach(function (t) { const photo = mediaUrl(t.photo_media_id); %>
+      <figure class="quote" data-reveal>
+        <blockquote><%= t.quote %></blockquote>
+        <figcaption><% if (photo) { %><img src="<%= photo %>" alt="" loading="lazy" width="48" height="48"><% } %><div><%= t.name %><% if (t.role_title) { %><span><%= t.role_title %></span><% } %></div></figcaption>
+      </figure>
+    <% }) %>
+  </div>
+<% } else if (site.showPlaceholders) { %>
+  <div class="testimonials testimonials--3">
+    <% for (let i = 0; i < 3; i++) { %><div class="quote"><%- placeholder('Approved client testimonial ' + (i + 1) + ' — add under Admin → Testimonials', { dark: !!locals.dark }) %></div><% } %>
+  </div>
+<% } %>

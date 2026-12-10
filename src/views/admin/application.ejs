@@ -1,0 +1,104 @@
+<%- include('_top') %>
+<div class="topbar">
+  <div><div class="crumbs"><a href="/admin/applications">Applications</a></div>
+    <h1><%= app.full_name %> <% if (app.is_sample) { %><span class="badge badge--sample badge--plain">sample</span><% } %></h1>
+    <div class="sub"><%= app.business_name %> · <a href="mailto:<%= app.email %>"><%= app.email %></a> · applied <%= fmt.date(app.created_at, true) %></div>
+  </div>
+  <div class="actions"><%- include('_badge', { value: app.qualification_status }) %> <%- include('_badge', { value: app.pipeline_stage, label: stageLabels[app.pipeline_stage] }) %></div>
+</div>
+<div class="cols cols--main">
+  <div class="stack">
+    <section class="panel"><h2>Application answers</h2>
+      <dl class="answers">
+        <% questions.forEach(function (q, i) { const val = app[q.field]; %>
+          <div class="answer"><dt><span class="num"><%= String(i + 1).padStart(2, '0') %></span> <%= q.label %></dt>
+          <dd><% if (q.field === 'website' && fmt.hrefFor(val)) { %><a href="<%= fmt.hrefFor(val) %>" target="_blank" rel="noopener noreferrer"><%= val %></a><% } else if (q.field === 'email') { %><a href="mailto:<%= val %>"><%= val %></a><% } else { %><%- val ? fmt.paragraphs(val) : '<span class="muted">—</span>' %><% } %></dd></div>
+        <% }) %>
+      </dl>
+    </section>
+    <% if (can('contact')) { %>
+    <section class="panel" id="contact"><h2>Email the applicant</h2>
+      <p class="small muted">Sent from your configured sender address, with replies going to your reply-to address. The email is logged on this record.</p>
+      <form method="post" action="/admin/applications/<%= app.id %>/contact" class="form-grid"><%- include('_csrf') %>
+        <div class="field"><label for="subject">Subject</label><input id="subject" name="subject" required maxlength="200" value="Your application — next steps"></div>
+        <div class="field"><label for="body">Message</label><textarea id="body" name="body" rows="7" required maxlength="8000">Hi <%= app.full_name.split(' ')[0] %>,
+
+</textarea><div class="hint">Plain text. Blank lines create paragraphs.</div></div>
+        <div><button class="btn">Send email</button></div>
+      </form>
+    </section><% } %>
+    <section class="panel" id="notes"><h2>Notes &amp; activity</h2>
+      <% if (can('manage_records')) { %><form method="post" action="/admin/applications/<%= app.id %>/notes"><%- include('_csrf') %><textarea name="body" placeholder="Add a private note — call prep, impressions, next steps…" required maxlength="4000"></textarea><button class="btn btn--sm" style="margin-top:8px">Add note</button></form><% } %>
+      <ul class="timeline">
+        <% notes.forEach(function (n) { %><li class="tl--<%= n.kind %>"><div class="meta"><%= n.kind.replace('_', '-') %> · <%= n.author_name %> · <%= fmt.date(n.created_at, true) %></div><div class="body"><%= n.body %></div></li><% }) %>
+        <li><div class="meta">Application submitted · <%= fmt.date(app.created_at, true) %></div></li>
+      </ul>
+    </section>
+  </div>
+  <div class="stack">
+    <section class="panel"><h2>Qualification</h2>
+      <% const r = reasons || currentEval.reasons; %>
+      <% if (r && r.length) { %><ul class="criteria"><% r.forEach(function (c) { %><li class="crit crit--<%= c.result %>"><span class="crit__mark" aria-hidden="true"><%= c.result === 'meets' ? '✓' : c.result === 'flag' ? '!' : '–' %></span><span><strong><%= c.label %></strong><br><span class="small muted"><%= c.answer %> — <%= c.result === 'meets' ? 'meets your criteria' : c.result === 'flag' ? 'flagged for review' : 'neutral' %></span></span></li><% }) %></ul>
+      <% } else { %><p class="small muted">No criteria are enabled — every application is reviewed manually.</p><% } %>
+      <p class="small muted">Evaluated by <%= app.qualification_source === 'manual' ? 'you (manual decision)' : 'your rules at submission' %>. Today’s rules say: <%= currentEval.summary %> <a href="/admin/settings#qualification">Edit criteria</a></p>
+      <% if (can('manage_records')) { %>
+      <form method="post" action="/admin/applications/<%= app.id %>/qualification" class="stack-sm"><%- include('_csrf') %>
+        <div class="seg" role="radiogroup" aria-label="Qualification status">
+          <% ['pending','qualified','unqualified'].forEach(function (s) { %><label><input type="radio" name="status" value="<%= s %>" <%= app.qualification_status === s ? 'checked' : '' %>> <span><%= s === 'pending' ? 'Pending' : s === 'qualified' ? 'Qualified' : 'Not a fit' %></span></label><% }) %>
+        </div>
+        <% if (bookingReady) { %><label class="check small"><input type="checkbox" name="send_invite" value="1"> If qualified, email the booking invitation</label><% } %>
+        <button class="btn btn--sm">Save decision</button>
+      </form><% } %>
+    </section>
+    <section class="panel"><h2>Pipeline</h2>
+      <% if (can('manage_records')) { %>
+      <form method="post" action="/admin/applications/<%= app.id %>/stage" class="stack-sm"><%- include('_csrf') %>
+        <div class="field"><label for="stage">Stage</label><select id="stage" name="stage"><% stages.forEach(function (s) { %><option value="<%= s %>" <%= app.pipeline_stage === s ? 'selected' : '' %>><%= stageLabels[s] %></option><% }) %></select></div>
+        <div class="field"><label for="deal_value">Deal value (€, optional)</label><input id="deal_value" name="deal_value" type="number" min="0" step="1" value="<%= app.deal_value || '' %>" placeholder="Recorded when won"></div>
+        <button class="btn btn--sm">Update stage</button>
+      </form>
+      <hr>
+      <form method="post" action="/admin/applications/<%= app.id %>/follow-up" class="stack-sm"><%- include('_csrf') %>
+        <div class="field"><label for="next_follow_up_at">Next follow-up</label><input id="next_follow_up_at" name="next_follow_up_at" type="date" value="<%= app.next_follow_up_at ? app.next_follow_up_at.slice(0, 10) : '' %>"></div>
+        <div class="field"><label for="fu_note">Reminder note (optional)</label><input id="fu_note" name="note" maxlength="2000"></div>
+        <button class="btn btn--sm btn--ghost">Save follow-up</button>
+      </form>
+      <% } else { %><dl class="dl"><dt>Next follow-up</dt><dd><%= app.next_follow_up_at ? fmt.date(app.next_follow_up_at) : '—' %></dd></dl><% } %>
+      <dl class="dl" style="margin-top:14px"><dt>Last contacted</dt><dd class="small"><%= app.last_contacted_at ? fmt.date(app.last_contacted_at, true) : '—' %></dd><% if (app.converted_at) { %><dt>Converted</dt><dd class="small"><%= fmt.date(app.converted_at) %><%= app.deal_value ? ' · ' + fmt.money(app.deal_value) : '' %></dd><% } %></dl>
+    </section>
+    <section class="panel"><h2>Strategy session</h2>
+      <% if (bookingsList.length) { bookingsList.forEach(function (b) { %>
+        <div class="booking-row">
+          <div><strong><%= b.start_time ? fmt.date(b.start_time, true) : 'Time not confirmed' %></strong> <%- include('_badge', { value: b.status }) %><div class="small muted"><%= b.provider %><%= b.verified ? ' · verified' : ' · unverified' %></div>
+          <% if (b.cancel_reason) { %><div class="small">Reason: <%= fmt.truncate(b.cancel_reason, 120) %></div><% } %></div>
+          <% if (can('manage_records') && b.status === 'scheduled') { %><div class="actions">
+            <% [['completed','Completed'],['no_show','No-show'],['canceled','Cancelled']].forEach(function (s) { %><form class="inline-form" method="post" action="/admin/bookings/<%= b.id %>/status"><%- include('_csrf') %><input type="hidden" name="status" value="<%= s[0] %>"><input type="hidden" name="back" value="/admin/applications/<%= app.id %>"><button class="btn btn--sm btn--ghost"><%= s[1] %></button></form><% }) %>
+          </div><% } %>
+        </div>
+      <% }) } else { %><p class="small muted">No session booked yet.</p><% } %>
+      <% if (app.qualification_status === 'qualified') { %>
+        <div class="field" style="margin-top:12px"><label for="bk">Personal booking link</label><div class="copy-row"><input id="bk" readonly value="<%= bookingUrl %>"><button type="button" class="btn btn--sm btn--ghost" data-copy="#bk">Copy</button></div><div class="hint">Share this with the applicant if they need to book again.</div></div>
+      <% } %>
+      <% if (can('manage_records')) { %>
+      <details class="disclose"><summary>Record a session booked outside the funnel</summary>
+        <form method="post" action="/admin/applications/<%= app.id %>/booking" class="stack-sm"><%- include('_csrf') %>
+          <div class="field"><label for="start_time">Date &amp; time (UTC)</label><input id="start_time" name="start_time" type="datetime-local" required></div>
+          <button class="btn btn--sm btn--ghost">Record session</button>
+        </form>
+      </details><% } %>
+    </section>
+    <section class="panel"><h2>Source</h2>
+      <dl class="dl">
+        <dt>Lead record</dt><dd><% if (lead) { %><a href="/admin/leads/<%= lead.id %>"><%= lead.first_name %> — captured <%= fmt.date(lead.created_at) %></a><% } else { %>Applied directly<% } %></dd>
+        <dt>UTM</dt><dd class="small"><%= [app.utm_source, app.utm_medium, app.utm_campaign].filter(Boolean).join(' · ') || '—' %></dd>
+        <dt>Emails</dt><dd class="small"><% if (!sends.length) { %>—<% } sends.forEach(function (s) { %><div><%= s.subject || s.template_key %> <%- include('_badge', { value: s.status }) %></div><% }) %></dd>
+      </dl>
+    </section>
+    <% if (can('erase')) { %>
+    <section class="panel danger-zone"><h2>Data protection</h2>
+      <p class="small">Permanently remove this applicant’s personal data and answers. Anonymous counts remain.</p>
+      <form method="post" action="/admin/applications/<%= app.id %>/erase" data-confirm="Permanently erase this application? This cannot be undone."><%- include('_csrf') %><input name="confirm" placeholder="Type ERASE" required pattern="ERASE" style="width:160px"> <button class="btn btn--sm btn--danger">Erase</button></form>
+    </section><% } %>
+  </div>
+</div>
+<%- include('_bottom') %>

@@ -1,0 +1,167 @@
+<%- include('../partials/head', { bodyClass: 'page-apply' }) %>
+<%- include('../partials/header', { headerCta: { href: '/apply/application', label: 'Apply' } }) %>
+<% const applyHref = '/apply/application'; %>
+<main id="main">
+
+  <!-- HERO -->
+  <section class="hero" aria-labelledby="apply-title">
+    <div class="container hero__grid">
+      <div>
+        <p class="eyebrow" data-reveal><%= c('apply.hero.eyebrow') %></p>
+        <h1 class="display hero__headline" id="apply-title" data-reveal style="--d:.08s"><%- f('apply.hero.headline') %></h1>
+        <div class="hero__body" data-reveal style="--d:.16s"><%- p('apply.hero.body') %></div>
+        <div class="hero__cta" data-reveal style="--d:.24s">
+          <a class="btn btn--gold" href="<%= applyHref %>" id="apply-hero-cta" data-track-cta="apply-hero"><span class="btn__label"><%= c('apply.hero.cta') %></span><span class="arrow" aria-hidden="true"></span></a>
+          <p class="cta-note"><%= c('apply.hero.note') %></p>
+        </div>
+      </div>
+      <div class="hero__media" data-reveal style="--d:.2s">
+        <%- include('../partials/portrait', { key: 'apply.hero.image', altKey: 'apply.hero.image_alt', label: 'Sofia — advisory setting, 4:5', framed: true, eager: true, dark: true }) %>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. THE PROBLEM -->
+  <section class="section section--ivory" aria-labelledby="ap-problem">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div><p class="eyebrow" data-reveal><%= c('apply.problem.eyebrow') %></p><h2 class="h2 h2--wide" id="ap-problem" data-reveal><%- f('apply.problem.headline') %></h2></div>
+        <div class="lead muted" data-reveal><%- p('apply.problem.intro') %></div>
+      </div>
+      <div class="problems">
+        <% list('apply.problem.items').forEach(function (it, i) { %>
+          <div class="problem" data-reveal style="--d:<%= (i % 3) * 0.08 %>s"><span class="num">0<%= i + 1 %></span><h3 class="h3"><%= it.title %></h3><p><%= it.body %></p></div>
+        <% }) %>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. THE OPPORTUNITY -->
+  <section class="section section--espresso" aria-labelledby="ap-opp">
+    <div class="container grid-2">
+      <div>
+        <p class="eyebrow" data-reveal><%= c('apply.opportunity.eyebrow') %></p>
+        <h2 class="h2 h2--wide" id="ap-opp" data-reveal><%- f('apply.opportunity.headline') %></h2>
+        <div class="lead muted" style="margin-top:28px" data-reveal><%- p('apply.opportunity.body') %></div>
+      </div>
+      <ul class="pillars" data-reveal>
+        <% list('apply.opportunity.pillars').forEach(function (it) { %><li><strong><%= it.title %></strong><span><%= it.body %></span></li><% }) %>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 3. THE TRANSFORMATION -->
+  <section class="section section--white" aria-labelledby="ap-trans">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div><p class="eyebrow" data-reveal><%= c('apply.transform.eyebrow') %></p><h2 class="h2" id="ap-trans" data-reveal><%- f('apply.transform.headline') %></h2></div>
+        <div class="lead muted" data-reveal><%- p('apply.transform.intro') %></div>
+      </div>
+      <ul class="fromto">
+        <% list('apply.transform.items').forEach(function (it) { %>
+          <li data-reveal><span class="from"><%= it.from %></span><span class="arrow-sep" aria-hidden="true">→</span><span class="to"><span class="sr-only">to: </span><%= it.to %></span></li>
+        <% }) %>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4. CASE STUDIES -->
+  <% if (caseStudies.length || testimonials.length || site.showPlaceholders) { %>
+  <section class="section section--dark" aria-labelledby="ap-cases">
+    <div class="container">
+      <div class="section-head section-head--split">
+        <div><p class="eyebrow" data-reveal><%= c('apply.cases.eyebrow') %></p><h2 class="h2 h2--wide" id="ap-cases" data-reveal><%- f('apply.cases.headline') %></h2></div>
+        <div class="lead muted" data-reveal><%- p('apply.cases.intro') %></div>
+      </div>
+      <div style="display:grid;gap:32px">
+        <% caseStudies.forEach(function (cs) { %><%- include('../partials/case-study', { cs: cs }) %><% }) %>
+      </div>
+      <%- include('../partials/testimonials', { items: testimonials, dark: true }) %>
+    </div>
+  </section>
+  <% } %>
+
+  <!-- PROGRAMME (configurable — empty fields never render publicly) -->
+  <% const prog = { name: c('apply.programme.name'), summary: c('apply.programme.summary'), duration: c('apply.programme.duration'), format: c('apply.programme.format'), deliverables: list('apply.programme.deliverables'), investment: c('apply.programme.investment'), terms: c('apply.programme.terms') };
+     const hasProg = prog.name || prog.summary || prog.duration || prog.format || prog.deliverables.length || prog.investment; %>
+  <% if (on('apply.programme.enabled') && (hasProg || site.showPlaceholders)) { %>
+  <section class="section section--ivory" aria-labelledby="ap-prog">
+    <div class="container">
+      <div class="section-head"><p class="eyebrow" data-reveal><%= c('apply.programme.eyebrow') %></p>
+        <h2 class="h2 h2--wide" id="ap-prog" data-reveal><%= prog.name || 'The engagement' %></h2></div>
+      <% if (hasProg) { %>
+      <div class="programme" data-reveal>
+        <div><% if (prog.summary) { %><div class="lead"><%- paragraphs(prog.summary) %></div><% } %>
+          <% if (prog.deliverables.length) { %><ul class="marks" style="margin-top:28px"><% prog.deliverables.forEach(function (d) { %><li><%= d.text %></li><% }) %></ul><% } %></div>
+        <div>
+          <dl>
+            <% if (prog.format) { %><div><dt>Format</dt><dd><%= prog.format %></dd></div><% } %>
+            <% if (prog.duration) { %><div><dt>Duration</dt><dd><%= prog.duration %></dd></div><% } %>
+            <% if (prog.investment) { %><div><dt>Investment</dt><dd class="investment"><%= prog.investment %></dd></div><% } %>
+          </dl>
+          <% if (prog.terms) { %><p class="muted" style="font-size:.85rem;margin-top:18px"><%= prog.terms %></p><% } %>
+        </div>
+      </div>
+      <% } else { %>
+        <%- placeholder('Programme name, format, duration, deliverables and investment — configure in Admin → Application page → Programme details') %>
+      <% } %>
+    </div>
+  </section>
+  <% } %>
+
+  <!-- 5. WHY SOFIA -->
+  <section class="section section--ivory <%= (on('apply.programme.enabled') && (hasProg || site.showPlaceholders)) ? 'section--flush-top' : '' %>" aria-labelledby="ap-why">
+    <div class="container grid-2 grid-2--wide-right">
+      <div data-reveal><%- include('../partials/portrait', { key: 'about.image', altKey: 'about.image_alt', label: 'Portrait of Sofia, 4:5' }) %></div>
+      <div>
+        <p class="eyebrow" data-reveal><%= c('apply.why.eyebrow') %></p>
+        <h2 class="h2 h2--wide" id="ap-why" data-reveal><%- f('apply.why.headline') %></h2>
+        <div style="margin-top:28px" data-reveal><%- p('apply.why.body') %><%- p('about.body') %></div>
+        <div class="credentials" data-reveal>
+          <% list('about.credentials').forEach(function (cr) { %><div class="credential"><span class="credential__value"><%= cr.value %></span><span class="credential__label"><%= cr.label %></span></div><% }) %>
+        </div>
+        <%- include('../partials/book') %>
+        <p class="statement philosophy" data-reveal><%- f('about.philosophy') %></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section section--white" aria-labelledby="ap-process">
+    <div class="container">
+      <div class="section-head"><p class="eyebrow" data-reveal><%= c('apply.process.eyebrow') %></p><h2 class="h2 h2--wide" id="ap-process" data-reveal><%- f('apply.process.headline') %></h2></div>
+      <ol class="steps">
+        <% list('apply.process.steps').forEach(function (s, i) { %><li class="step" data-reveal style="--d:<%= i * 0.08 %>s"><span class="step__num">0<%= i + 1 %></span><h3 class="h3"><%= s.title %></h3><p><%= s.body %></p></li><% }) %>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 6 & 7. WHO THIS IS (NOT) FOR -->
+  <section class="section section--dark" aria-labelledby="ap-fit">
+    <div class="container">
+      <div class="section-head"><p class="eyebrow" data-reveal><%= c('apply.who.eyebrow') %></p><h2 class="h2 h2--wide" id="ap-fit" data-reveal><%- f('apply.who.headline') %></h2></div>
+      <div class="fit">
+        <div data-reveal><h3 class="h3">This is for you if</h3><ul class="fit-list"><% list('apply.who.for').forEach(function (x) { %><li><%= x.text %></li><% }) %></ul></div>
+        <div data-reveal style="--d:.1s"><h3 class="h3"><%= c('apply.whonot.headline') %></h3><ul class="fit-list fit-list--not"><% list('apply.whonot.items').forEach(function (x) { %><li><%= x.text %></li><% }) %></ul></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. APPLICATION CTA -->
+  <section class="section section--espresso final" aria-labelledby="ap-final" id="apply-final">
+    <div class="container final__inner">
+      <div>
+        <p class="eyebrow" data-reveal>Private strategy session</p>
+        <h2 class="h2 h2--wide" id="ap-final" data-reveal><%- f('apply.final.headline') %></h2>
+      </div>
+      <div data-reveal>
+        <div class="lead muted"><%- p('apply.final.body') %></div>
+        <a class="btn btn--gold" href="<%= applyHref %>" style="margin-top:36px" data-track-cta="apply-final"><span class="btn__label"><%= c('apply.final.cta') %></span><span class="arrow" aria-hidden="true"></span></a>
+      </div>
+    </div>
+  </section>
+</main>
+<div class="sticky-cta" data-sticky-cta data-sticky-after="#apply-hero-cta" data-sticky-hide="#apply-final">
+  <a class="btn btn--gold" href="<%= applyHref %>" data-track-cta="sticky-mobile"><span class="btn__label"><%= c('apply.final.cta') %></span><span class="arrow" aria-hidden="true"></span></a>
+</div>
+<%- include('../partials/footer') %>
